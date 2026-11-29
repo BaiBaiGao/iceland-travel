@@ -56,10 +56,56 @@ h2{font-size:24px;line-height:1.25;margin-bottom:14px}
 .lb .local-name,.gl .local-name{font-weight:500}
 .gl{fill:light-dark(#5c8294,#9cbfcb);font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:500;letter-spacing:.06em}
 .gr{fill:var(--mute);font-family:"Barlow Condensed",sans-serif;font-weight:500}
-.hint{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:2;pointer-events:none;background:color-mix(in srgb,var(--ink) 82%,transparent);color:var(--paper);font-size:13px;padding:6px 14px;border-radius:16px;white-space:nowrap;transition:opacity .5s}
+.hint{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);z-index:2;pointer-events:none;background:color-mix(in srgb,var(--ink) 82%,transparent);color:var(--paper);font-size:13px;padding:6px 14px;border-radius:16px;white-space:nowrap;transition:opacity .5s}
 .hint.off{opacity:0}.hint .h-touch{display:none}
 @media(pointer:coarse){.hint .h-fine{display:none}.hint .h-touch{display:inline}}
 .stopdot{pointer-events:auto}
+
+.today{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.today button,.today span{min-height:38px;display:inline-block;line-height:1.45;padding:8px 14px;border-radius:19px;font:inherit;font-size:15px;border:0}
+.today button{background:var(--red);color:#fff;cursor:pointer;font-weight:700}
+.today span{background:var(--chip);color:var(--ink)}
+.quick{display:flex;flex-wrap:wrap;gap:8px;align-self:center}
+.quick a{display:flex;flex-direction:column;justify-content:center;min-height:52px;min-width:92px;padding:6px 12px;border-radius:8px;background:var(--paper);border:1px solid var(--line);color:var(--ink);text-decoration:none;line-height:1.2}
+.quick a b{font-size:15px}.quick a span{font-size:12px;color:var(--mute)}
+.quick a.sos{background:var(--red);border-color:var(--red);color:#fff}.quick a.sos span{color:#fff;opacity:.9}
+.quick a.sos b{font:700 22px/1 "Barlow Condensed",sans-serif}
+.glance{display:flex;flex-wrap:wrap;gap:6px;padding:10px 18px 0}
+.glance .chip{font-size:14px;padding:5px 12px 5px 5px}
+.glance .chip i{width:22px;height:22px;font-size:12px}
+.gostay{display:flex;gap:8px;padding:12px 18px 4px;flex-wrap:wrap}
+.gostay a{flex:1 1 160px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:10px;text-decoration:none;font-weight:700;font-size:15px}
+.gostay a.g{background:var(--ink);color:var(--paper)}
+.gostay a.a{flex:0 1 auto;padding:0 16px;background:var(--chip);color:var(--ink);font-weight:500}
+.wps li{grid-template-columns:3.2em 22px minmax(0,1fr) auto!important}
+.wps .go{align-self:center;min-width:52px;min-height:36px;display:inline-flex;align-items:center;justify-content:center;border-radius:18px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:13px;font-weight:600;background:var(--paper)}
+.wps .go:hover{border-color:var(--ink)}
+.wps .nogo{width:52px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pad2{padding:16px 18px}.pad2 h3{font-size:18px;margin-bottom:8px}
+.check{list-style:none;margin:0;padding:0;font-size:15px}
+.check li{border-top:1px solid var(--line)}.check li:first-child{border-top:0}
+.check label{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:start;padding:9px 0;cursor:pointer}
+.check input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--red)}
+.check input:checked+span{color:var(--mute);text-decoration:line-through}
+.foot{border-top:1px solid var(--line);margin-top:10px;padding-bottom:110px}
+.fl1{margin:0 0 6px;font-size:15px}.fl2{margin:0;font-size:12px;color:var(--mute)}.fl2 a{color:inherit}
+.foot h3{font-size:16px;margin:0 0 8px}
+.fl{margin:0;padding-left:1.1em;font-size:14px;color:var(--mute)}.fl li{margin:5px 0}
+.fl code{font:600 13px "Barlow Condensed",monospace;color:var(--ink);background:var(--chip);padding:0 5px;border-radius:3px}
+.verif{margin-top:16px;padding:4px 10px}.verif summary{cursor:pointer;padding:10px 4px;font-weight:600;min-height:44px}
+.dock{display:none}
+@media(max-width:600px){.gal{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ph figcaption{padding:7px 8px 9px;font-size:13px}.ph figcaption>span{display:none}.ph figcaption b{font-size:14px;flex-direction:column;gap:2px}}
+@media(max-width:1000px){
+  .dock{display:grid;grid-template-columns:48px minmax(0,1fr) 48px 64px;gap:6px;position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:20;padding:6px;border-radius:14px;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+  .dock button{min-height:46px;border:0;border-radius:10px;background:var(--chip);color:var(--ink);font:inherit;font-size:22px;cursor:pointer}
+  .dock .cur{font-size:15px;font-weight:700;text-align:left;padding:0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dock .cur small{font-weight:400;color:var(--mute);margin-left:6px}
+  .dock .mapbtn{font-size:14px;background:var(--ink);color:var(--paper)}
+  .dock button:disabled{opacity:.35}
+}
+@media(max-width:600px){.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}.stats div{padding-left:7px}.stats b{font-size:17px}.stats span{font-size:11px;line-height:1.3;display:block}.top{gap:10px}}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}.quick{width:100%}.quick a{flex:1 1 0;min-width:0}}
 .mk{cursor:pointer}
 .over{position:absolute;pointer-events:none}
 .scale{left:12px;bottom:10px;font:600 12px/1 "Barlow Condensed",sans-serif;color:var(--ink)}
@@ -176,7 +222,14 @@ tbody tr[data-i]{cursor:pointer}tbody tr[data-i]:hover{background:var(--chip)}
     <div>
       <h1>冰岛（Ísland）冬季环岛路书</h1>
       <p class="sub">5人 · 2027年1月15日—25日 · 10晚 · 逆时针环岛 · 赫本（Höfn）是关键决策点</p>
+      <div class="today" id="today"></div>
     </div>
+    <nav class="quick" aria-label="路上常用">
+      <a class="sos" href="tel:112"><b>112</b><span>紧急电话</span></a>
+      <a href="https://umferdin.is/en" target="_blank" rel="noopener"><b>路况</b><span>umferdin.is</span></a>
+      <a href="https://en.vedur.is" target="_blank" rel="noopener"><b>天气·风·极光</b><span>vedur.is</span></a>
+      <a href="https://safetravel.is" target="_blank" rel="noopener"><b>预警</b><span>safetravel.is</span></a>
+    </nav>
     <div class="stats">
       <div><b>1,900–2,200 km</b><span>全程，视1/24安排</span></div>
       <div><b>11:00–16:20</b><span>1月中旬雷克雅未克（Reykjavík）白昼</span></div>
@@ -229,8 +282,6 @@ tbody tr[data-i]{cursor:pointer}tbody tr[data-i]:hover{background:var(--chip)}
         <div class="strip" id="days" role="group" aria-label="选择日期"></div>
       </div>
       <div class="legend" id="legend"></div>
-      <p class="note">地形为冰岛（Ísland）官方50米高程（ÍslandsDEM v1.0）山体阴影，海岸线也由它提取；道路、湖泊、冰川来自OpenStreetMap（2026年11月28日）；等深线来自Natural Earth。路线沿OpenStreetMap道路网计算，不走F路和厄克西山口（Öxi）（939），图上里程含进出景点的支线。仅供规划，导航请用离线地图。点标记看说明。</p>
-      <p class="note" id="mapHelp">电脑上可用鼠标滚轮缩放、拖动平移、双击放大（Shift+双击缩小）；手机上双指缩放、单指拖动；也可用 + 和 − 按钮。地图获得焦点后可用方向键平移。每一天都有独立链接，例如在网址后加 #d7 直接打开第7天，#b6 打开B计划第6天。</p>
     </div>
 
     <div class="side">
@@ -248,7 +299,6 @@ tbody tr[data-i]{cursor:pointer}tbody tr[data-i]:hover{background:var(--chip)}
   <h2>沿途风景</h2>
   <div class="galf" id="galf" role="group" aria-label="按天筛选"></div>
   <div class="gal" id="gal"></div>
-  <p class="note">照片来自维基共享资源（Wikimedia Commons），均为可自由使用的授权，已逐张核对拍摄地点；多为夏季照片，1月现场会有积雪、结冰，白天也短。点照片可以在地图上看那一天。</p>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
@@ -280,26 +330,27 @@ tbody tr[data-i]{cursor:pointer}tbody tr[data-i]:hover{background:var(--chip)}
   <ul class="tips" id="tips"></ul>
 </div></section>
 
-<section class="band" style="padding-top:0"><div class="wrap">
-  <h2>核对记录 · 2026年11月29日</h2>
-  <div class="sheet" style="padding:4px 8px">
-  <table class="stack"><thead><tr><th scope="col">项目</th><th scope="col">核对结果</th><th scope="col">来源</th></tr></thead><tbody>
-  <tr><td>月相</td><td>1/15上弦月（20:34 UTC），1/22满月（12:17 UTC），与计划一致</td><td><a href="https://aa.usno.navy.mil/calculated/moon/phases?year=2027">USNO</a></td></tr>
-  <tr><td>白昼</td><td>雷克雅未克（Reykjavík）1月15日日出约10:54、日落约16:20，与"约11:00—16:20"一致</td><td><a href="https://www.timeanddate.com/astronomy/iceland/reykjavik">timeanddate</a></td></tr>
-  <tr><td>瓦兹拉山隧道（Vaðlaheiðargöng）</td><td>3.5吨以下单程2,216 ISK（约合 16 欧元）（2026年3月2日起），前后24小时内付，与计划一致</td><td><a href="https://www.veggjald.is/en/pricing">veggjald.is</a></td></tr>
-  <tr><td>霍纳峡湾收费桥（Hornafjarðarfljót）</td><td>2026年9月1日起收费：单程1,500 ISK（约合 11 欧元），同月2–5次每次950 ISK（约合 7 欧元），与计划一致；收费点是赫本（Höfn）西北的霍纳峡湾新桥（Hornafjarðarfljót）</td><td><a href="https://www.vegagerdin.is/en/spolur">Vegagerðin</a></td></tr>
-  <tr><td>沃克温泉（Vök Baths）</td><td>冬季12:00–22:00，成人7,490 ISK（约合 55 欧元）（计划写约54 欧元，已改为官网价）</td><td><a href="https://vokbaths.is/en/?p=209229">vokbaths.is</a></td></tr>
-  <tr><td>大地温泉（Jarðböðin við Mývatn）</td><td>12:00–22:00，原米湖天然温泉（Jarðböðin við Mývatn）；官网标价7,400–7,900 ISK 起（约合 54–58 欧元），随时段浮动</td><td><a href="https://www.earthlagoon.is/">earthlagoon.is</a></td></tr>
-  <tr><td>天空温泉（Sky Lagoon）／蓝湖（Bláa lónið）</td><td>比价页（2026年7月）：天空温泉（Sky Lagoon）Saman约13,990 ISK 起（约合 102 欧元），蓝湖（Bláa lónið）Comfort约11,990 ISK 起（约合 87 欧元）；原计划给出的天空温泉（Sky Lagoon）低位参考为 12,990 ISK 起（约合 95 欧元）未能核实，已改</td><td><a href="https://www.iceland-highlights.com/iceland-geothermal-lagoons-compared/">Iceland Highlights</a></td></tr>
-  <tr><td>冰洞团</td><td>成人23,500 ISK（约合 171 欧元），约3–4小时，杰古沙龙冰河湖（Jökulsárlón）咖啡馆旁集合；<b>取消政策是提前48小时退90%</b>，和计划里"多数24小时前可免费取消"不同，订之前看清条款</td><td><a href="https://www.iceland-highlights.com/tour/ice-cave-tour-from-glacier-lagoon/">Iceland Highlights</a></td></tr>
-  <tr><td>路线与里程</td><td>改用OpenStreetMap道路网（2026年11月28日快照）重新计算，不走F路和厄克西山口（Öxi）（939）；1/20约271 km（计划约260），1/23约391 km（计划约390）；1/16只画经秘密温泉（Gamla laugin）的路线，约157 km（计划约200）；1/24实线到凯夫拉维克（Keflavík）约96 km，虚线经斯奈山半岛（Snæfellsnes）往返雷克雅未克（Reykjavík）约452 km，计划区间为150–400 km</td><td><a href="https://download.geofabrik.de/europe/iceland/index.html">Geofabrik / OSM</a></td></tr>
-  <tr><td>海拔</td><td>由冰岛（Ísland）官方50米高程模型沿路线采样，隧道段按两端洞口高度连线；数值为估算，非路牌标高</td><td><a href="https://gatt.natt.is/geonetwork/srv/api/records/e6712430-a63c-4ae5-9158-c89d16da6361">ÍslandsDEM v1.0</a></td></tr>
-  <tr><td>地点坐标</td><td>与维基百科和OpenStreetMap逐一比对，偏差超过2 km的已修正（厄克斯纳达尔山口（Öxnadalsheiði）、沃克温泉（Vök Baths）、森林温泉（Skógarböðin）、收费桥）</td><td>Wikipedia · OSM</td></tr>
-  </tbody></table></div>
-  <p class="note">房价、租车价、餐饮等预算是计划里的估算区间，未逐项核对；出发前请再以官方实时信息为准。</p>
-  <p class="note">外币换算按 2026 年 11 月 27 日欧洲央行参考汇率（1 欧元 = 137.20 ISK），四舍五入到整欧元。实际支付以结账为准。<a href="https://www.ecb.europa.eu/stats/exchange/eurofxref/shared/pdf/2026/11/20261127.pdf">汇率来源</a></p>
+
+
+<section class="band" style="padding-top:0" id="prep"><div class="wrap">
+  <h2>出发前清单</h2>
+  <div class="grid2">
+    <div class="sheet pad2"><h3>预订核对</h3><ul class="check" id="chkBook"></ul></div>
+    <div class="sheet pad2"><h3>装备</h3><ul class="check" id="chkGear"></ul></div>
+  </div>
 </div></section>
 
+<footer class="band foot"><div class="wrap">
+  <p class="fl1">停留点右边的「导航」直接打开谷歌地图 · 手机浏览器里「添加到主屏幕」，没信号也能看。</p>
+  <p class="fl2">地图：ÍslandsDEM © Náttúrufræðistofnun（CC BY 4.0）· © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Natural Earth　照片：维基共享资源，作者见每张照片</p>
+</div></footer>
+
+<nav class="dock" id="dock" aria-label="翻页">
+  <button type="button" id="dPrev" aria-label="前一天">‹</button>
+  <button type="button" id="dCur" class="cur"></button>
+  <button type="button" id="dNext" aria-label="后一天">›</button>
+  <button type="button" id="dMap" class="mapbtn">地图</button>
+</nav>
 <script src="data.js"></script>
 <script>
 {
@@ -887,7 +938,7 @@ function drawStrip(){
 function daylight(d){
   const a=7,b=21,pc=h=>((h-a)/(b-a)*100).toFixed(1);
   const ticks=d.tl.map(([t])=>{const m=t.match(/^(\d{1,2}):(\d{2})/);return m?(+m[1]+m[2]/60):null}).filter(v=>v!==null&&v>=a&&v<=b);
-  return `<p class="lab">白昼（雷市参考，北部更短）与当天时间点</p><div class="day"><div class="lt" style="left:${pc(11)}%;right:${(100-pc(16+20/60))}%"></div>${ticks.map(h=>`<div class="tk" style="left:${pc(h)}%"></div>`).join('')}</div><div class="dayax num"><span>07:00</span><span>11:00 日出</span><span>16:20 日落</span><span>21:00</span></div>`;
+  return `<p class="lab">白天 11:00–16:20 · 竖线是当天安排</p><div class="day"><div class="lt" style="left:${pc(11)}%;right:${(100-pc(16+20/60))}%"></div>${ticks.map(h=>`<div class="tk" style="left:${pc(h)}%"></div>`).join('')}</div><div class="dayax num"><span>07:00</span><span>11:00 日出</span><span>16:20 日落</span><span>21:00</span></div>`;
 }
 function profileSVG(i){
   const r=rts()[i];if(!r.ez||!r.ez.length)return '';
@@ -903,10 +954,18 @@ function profileSVG(i){
   const step=L>300?100:L>120?50:L>40?20:10;let xt='';for(let k=0;k<=L;k+=step)xt+=`<text x="${X(k).toFixed(1)}" y="${H-6}" font-size="9" text-anchor="middle" fill="var(--mute)">${k}</text>`;
   const yt=[0,top/2,top].map(v=>`<line x1="${l}" x2="${W-rt}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)" stroke-width=".6"/><text x="${l-4}" y="${(Y(v)+3).toFixed(1)}" font-size="9" text-anchor="end" fill="var(--mute)">${v}</text>`).join('');
   const mx=X(r.zmax_km),my=Y(r.zmax);
-  return `<p class="lab">海拔剖面${r.azmax===undefined?'':' · 实线路线'}（米，横轴为图上公里）· 最高约 <b class="num" style="color:var(--ink);font-size:14px">${r.zmax} m</b></p>
+  return `<p class="lab">海拔 · 最高约 <b class="num" style="color:var(--ink);font-size:14px">${r.zmax} m</b></p>
   ${r.azmax===undefined?'':`<p class="lab">虚线往返约 ${r.akm.at(-1)} km，最高约 ${r.azmax} m</p>`}
   <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="当天海拔剖面，最高约${r.zmax}米" style="display:block;font-family:'Barlow Condensed',sans-serif">${yt}${tun}<path d="${area}" fill="color-mix(in srgb,var(--red) 14%,transparent)"/><polyline points="${pts}" fill="none" stroke="var(--red)" stroke-width="1.4" stroke-linejoin="round"/>${mk}<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="2.6" fill="var(--ink)"/><text x="${Math.min(W-rt-2,Math.max(l+16,mx)).toFixed(1)}" y="${(my-5).toFixed(1)}" font-size="9.5" text-anchor="middle" fill="var(--ink)" font-weight="600">${r.zmax} m</text>${xt}</svg>`;
 }
+
+const NOGO=new Set(['horn','myrd','modru','oxna','holta','fjard','vadla','oxi','dett']);
+const NAVQ={hali:'Hali, Suðursveit, Iceland',stokk:'Viking Café, Stokksnes, Iceland',skaft:'Skaftafell Visitor Centre, Iceland',solh:'Sólheimajökull car park, Iceland',eldh:'COORD',secret:'Secret Lagoon, Flúðir, Iceland',earth:'Mývatn Nature Baths, Iceland',forest:'Forest Lagoon, Akureyri, Iceland',vok:'Vök Baths, Iceland',blue:'Blue Lagoon, Grindavík, Iceland',sky:'Sky Lagoon, Kópavogur, Iceland',kef:'Keflavík International Airport, Iceland',bridge:'Bridge Between Continents, Iceland',reyn:'Reynisfjara Beach, Iceland',jok:'Jökulsárlón, Iceland',fjall:'Fjallsárlón, Iceland'};
+function navQ(kk){const q=NAVQ[kk];if(q==='COORD')return PL[kk][1]+','+PL[kk][2];return q||((mapNames[kk]?mapNames[kk][1]:PL[kk][0])+', Iceland')}
+const gURL=kk=>'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(navQ(kk));
+const aURL=kk=>'https://maps.apple.com/?dirflg=d&daddr='+encodeURIComponent(navQ(kk))+'&sll='+PL[kk][1]+','+PL[kk][2];
+const TRIP0=Date.UTC(2027,0,15);
+function tripDay(){const n=new Date(),t=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate());return Math.round((t-TRIP0)/864e5)}
 function drawCard(){
   const c=$('card'),D=days();
   if(sel<0){
@@ -917,7 +976,7 @@ function drawCard(){
         <div class="pad" style="padding-top:0"><ul class="tl">
         <li><span>决策点</span><span>1/19晚在赫本（Höfn）：东部或北部路况不好，就改走南岸（Suðurströnd）原路返回，切到「B计划」看路线</span></li>
         <li><span>白昼</span><span>1月中旬雷克雅未克（Reykjavík）约11:00日出、16:20日落，北部更短；主要观景放在10:00–16:30，山口白天通过</span></li>
-        <li><span>最高点</span><span>1/21 默德吕达尔高原（Möðrudalsöræfi）一带，路面海拔约${MAP.routes.A[6].zmax} m（高程数据估算）；1/23 厄克斯纳达尔山口（Öxnadalsheiði）约${MAP.routes.A[8].zmax} m</span></li>
+        <li><span>最高点</span><span>1/21 默德吕达尔高原（Möðrudalsöræfi）一带，路面海拔约${MAP.routes.A[6].zmax} m；1/23 厄克斯纳达尔山口（Öxnadalsheiði）约${MAP.routes.A[8].zmax} m</span></li>
         <li><span>月相</span><span>1/15上弦月，1/22满月；追极光主要看前几晚和晴天</span></li>
         <li><span>车</span><span>7座自动挡四驱车（4x4，四个轮子都有动力），第三排放倒当行李舱，15日取、25日还</span></li></ul></div>
         <div class="navs"><button type="button" class="nav" data-step="1">从第1天开始 →</button></div>`
@@ -931,17 +990,17 @@ function drawCard(){
   const chk=(d.d==='1/19')?'检查点①':(plan==='A'&&d.d==='1/20')?'检查点②':(plan==='A'&&d.d==='1/22')?'检查点③':'';
   const al=ALERTS.filter(([kk])=>v.via.includes(kk)||(v.alt||[]).includes(kk)||(plan==='A'&&(DAYALERT[sel]||[]).includes(kk)));
   let n=0;const start=v.via[0];
-  const wp=[`<li><span class="km num z">0</span><span class="ic st">◦</span><span>出发 · ${esc(PL[start][0])}</span></li>`].concat(d.stops.map(z=>{const opt=z[0]==='?',kk=opt?z.slice(1):z,stay=kk===SK(d),km=skm[kk];
+  const wp=[`<li><span class="km num z">0</span><span class="ic st">◦</span><span>出发 · ${esc(PL[start][0])}</span><span class="nogo"></span></li>`].concat(d.stops.map(z=>{const opt=z[0]==='?',kk=opt?z.slice(1):z,stay=kk===SK(d),km=skm[kk];
     const ic=stay?'<span class="ic s">住</span>':`<span class="ic ${opt?'o':''}">${++n}</span>`;
-    const ph=PH[kk];return `<li><span class="km num">${km===undefined?'—':esc(km)}</span>${ic}<span>${ph?`<img class="th" src="photos/${kk}.jpg" alt="" width="64" height="48" loading="lazy" decoding="async">`:''}${esc(PL[kk][0])}${opt?'<span class="tag">可删</span>':''}${PL[kk][3]?`<small>${esc(PL[kk][3])}</small>`:''}</span></li>`})).join('');
+    const ph=PH[kk];return `<li><span class="km num">${km===undefined?'—':esc(km)}</span>${ic}<span>${ph?`<img class="th" src="photos/${kk}.jpg" alt="" width="64" height="48" loading="lazy" decoding="async">`:''}${esc(PL[kk][0])}${opt?'<span class="tag">可删</span>':''}${PL[kk][3]?`<small>${esc(PL[kk][3])}</small>`:''}</span>${NOGO.has(kk)?'<span class="nogo"></span>':`<a class="go" href="${gURL(kk)}" target="_blank" rel="noopener" aria-label="导航到${esc(PL[kk][0])}">导航</a>`}</li>`})).join('');
   c.innerHTML=`<div class="leghead"><div class="dno">D${sel+1}<small>${d.w}</small></div><div><div class="date">${d.d} ${d.w}${d.buf?` · ${d.buf}`:''}${chk?`<span class="tag r">${chk}</span>`:''}</div><h3>${esc(d.t.replace(/^B · /,''))}</h3></div></div>
     <dl class="facts"><div><dt>${d.km?'计划里程':'图上里程'}</dt><dd>${esc(parts[0]||`约 ${dkm(sel)} km`)}</dd></div><div><dt>纯驾驶</dt><dd>${esc(parts[1]||'—')}</dd></div><div><dt>住宿</dt><dd class="t">${esc(d.stay)}${d.price?`<br><span class="num" style="color:var(--mute)">${esc(d.price)}/晚</span>`:''}</dd></div></dl>
-    ${plan==='B'&&sel>=5&&sel<=7?`<p class="note pad">${cancelStay}</p>`:''}
-    <div class="pad">${daylight(d)}</div>
+    ${al.length?`<div class="glance" aria-label="当天留意">${al.map(([kk,kind])=>`<span class="chip"><i style="background:${AK[kind][1]}">${AK[kind][2]}</i>${esc(PL[kk][0])}</span>`).join('')}</div>`:''}
+    ${SK(d)&&!NOGO.has(SK(d))?`<div class="gostay"><a class="g" href="${gURL(SK(d))}" target="_blank" rel="noopener">导航到今晚住宿 · ${esc((mapNames[SK(d)]||[PL[SK(d)][0]])[0])}</a><a class="a" href="${aURL(SK(d))}" target="_blank" rel="noopener">苹果地图</a></div>`:(sel===days().length-1?`<div class="gostay"><a class="g" href="${gURL('kef')}" target="_blank" rel="noopener">导航到凯夫拉维克机场</a><a class="a" href="${aURL('kef')}" target="_blank" rel="noopener">苹果地图</a></div>`:'')}
+    <div class="pad"><p class="lab">时间安排</p><ul class="tl">${d.tl.map(([a,b])=>`<li><span>${esc(a)}</span><span>${esc(b)}</span></li>`).join('')}</ul></div>
+    <div class="pad" style="padding-top:2px"><p class="lab">路线 · 公里${v.alt?'（*为虚线方案B）':''}</p><ul class="wps">${wp}</ul></div>
     <div class="pad" style="padding-top:2px">${profileSVG(sel)}</div>
-    <div class="pad" style="padding-top:2px"><p class="lab">路点 · 图上累计公里${v.alt?'（*为虚线方案B）':''}</p><ul class="wps">${wp}</ul></div>
-    <div class="pad" style="padding-top:2px"><p class="lab">时间安排</p><ul class="tl">${d.tl.map(([a,b])=>`<li><span>${esc(a)}</span><span>${esc(b)}</span></li>`).join('')}</ul></div>
-    ${al.length?`<div class="pad" style="padding-top:2px"><p class="lab">当天留意</p><div class="chips">${al.map(([kk,kind])=>`<span class="chip"><i style="background:${AK[kind][1]}">${AK[kind][2]}</i>${esc(PL[kk][0])}</span>`).join('')}</div></div>`:''}
+    <div class="pad">${daylight(d)}</div>
     <div class="navs"><button type="button" class="nav" data-step="-1">← 前一天</button><button type="button" class="nav" data-step="1" ${sel===D.length-1?'disabled':''}>后一天 →</button></div>`;
 }
 function drawTable(){
@@ -966,6 +1025,7 @@ function select(i){
     (next||$('days').querySelector(`[data-i="${sel}"]`))?.focus({preventScroll:true});
   }
   const current=days()[sel];
+  drawDock();
   $('dayStatus').textContent=current?`${plan} 计划，第 ${sel+1} 天，${current.d} ${current.t}`:`${plan} 计划，全程`;
   try{localStorage.setItem('ice-rb',plan+i)}catch(e){}
   const h=plan==='B'?(sel<0?'plan-b':'b'+(sel+1)):(sel<0?'all':'d'+(sel+1));
@@ -1066,10 +1126,32 @@ $('gal').onclick=e=>{
   $('days').querySelector(`[data-i="${sel}"]`)?.focus({preventScroll:true});
   $('mapbox').scrollIntoView({behavior:'smooth',block:'center'});
 };
+
+const BOOK=['确认15日落地和25日起飞时间，决定24日晚住雷克雅未克（Reykjavík）还是凯夫拉维克（Keflavík）','订7座4x4（15日取、25日还），全险，加入所有驾驶员','持中国驾照者办好公证翻译件','先订1/18冰河湖附近和1/21米湖（Mývatn）的住宿','1/20–1/22的住宿全部选可免费取消','订1/19上午的冰洞团，看清取消条款','买含航班延误和行程取消的旅行保险','出发前在 safetravel.is 登记行程，下载离线地图'];
+const GEAR=['防水冲锋衣裤','羽绒','保暖内衣','防水徒步鞋','简易冰爪','帽子手套','头灯','保温杯','车充和充电宝','泳衣毛巾（泡温泉）'];
+function drawChecks(){let st={};try{st=JSON.parse(localStorage.getItem('ice-chk')||'{}')}catch(e){}
+  const li=(id,t)=>`<li><label><input type="checkbox" data-c="${id}" ${st[id]?'checked':''}><span>${esc(t)}</span></label></li>`;
+  $('chkBook').innerHTML=BOOK.map((t,i)=>li('b'+i,t)).join('');$('chkGear').innerHTML=GEAR.map((t,i)=>li('g'+i,t)).join('')}
+document.addEventListener('change',e=>{const c=e.target.closest('[data-c]');if(!c)return;let st={};try{st=JSON.parse(localStorage.getItem('ice-chk')||'{}')}catch(_){}st[c.dataset.c]=c.checked;try{localStorage.setItem('ice-chk',JSON.stringify(st))}catch(_){}});
+function drawToday(){const t=tripDay(),el=$('today');
+  if(t<0){el.innerHTML=`<span>还有 <b class="num" style="font-size:18px">${-t}</b> 天出发 · 1月15日凯夫拉维克机场（KEF）落地</span>`}
+  else if(t<=10){el.innerHTML=`<button type="button" id="goToday">今天 · 第${t+1}天 ${days()[t].d}</button>`;$('goToday').onclick=()=>{select(t);$('mapbox').scrollIntoView({behavior:'smooth',block:'start'})}}
+  else el.innerHTML=''}
+function drawDock(){const D=days(),d=D[sel];$('dPrev').disabled=sel<0;$('dNext').disabled=sel>=D.length-1;
+  $('dCur').innerHTML=d?`D${sel+1} ${d.d}<small>${esc((mapNames[SK(d)]||[d.stay])[0]||d.stay)}</small>`:'全程总览<small>点 › 看第1天</small>'}
+$('dPrev').onclick=()=>{if(sel>-1){select(sel-1);$('card').scrollIntoView({behavior:'smooth',block:'start'})}};
+$('dNext').onclick=()=>{if(sel<days().length-1){select(sel+1);$('card').scrollIntoView({behavior:'smooth',block:'start'})}};
+$('dCur').onclick=()=>$('card').scrollIntoView({behavior:'smooth',block:'start'});
+$('dMap').onclick=()=>$('mapbox').scrollIntoView({behavior:'smooth',block:'start'});
 let saved='';try{saved=localStorage.getItem('ice-rb')||''}catch(e){}
-if(!fromHash()&&saved){plan=saved[0]==='B'?'B':'A';const n=parseInt(saved.slice(1),10);sel=isNaN(n)?-1:Math.max(-1,Math.min(n,days().length-1))}
+const td=tripDay();if(fromHash()){}else if(td>=0&&td<=10){plan='A';sel=td}else if(saved){plan=saved[0]==='B'?'B':'A';const n=parseInt(saved.slice(1),10);sel=isNaN(n)?-1:Math.max(-1,Math.min(n,days().length-1))}
 $('pA').setAttribute('aria-pressed',plan==='A');$('pB').setAttribute('aria-pressed',plan==='B');
-drawStrip();drawCard();drawTable();drawGal();vb=targetBox();syncMapControls();render();
+drawStrip();drawCard();drawTable();drawGal();drawChecks();drawToday();drawDock();vb=targetBox();syncMapControls();render();
+if(/github\.io$/.test(location.hostname)&&'serviceWorker' in navigator){
+  try{const l=document.createElement('link');l.rel='manifest';l.href='manifest.json';document.head.appendChild(l);
+    navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}else{const o=$('offlineTip');if(o)o.textContent='离线使用请打开 GitHub 上的网页版本，在手机浏览器里完整打开一次后「添加到主屏幕」。'}
+
 }
 </script>
 </body>
