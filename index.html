@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>冰岛（Ísland）冬季环岛路书</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a printed expedition road book for five friends — calm, tactile, exact
+   IDEA: a ring-bound winter roadbook: a relief map of the whole loop, then one leg page per day with km marks
+   PICTURE: painted-relief Iceland on cold fjord water — glaciers, depth bands, real Route 1, red route with stamped day numbers
+   COLOUR and TYPE: snow-paper white, ink slate, Icelandic-flag red route, glacier ice; Noto Serif SC titles, Barlow Condensed for map labels and km, Noto Sans SC body
+   LAYOUT: title row, map with km-strip of days beneath, leg page to the right; stacks below 1000px as title, map, strip, leg page */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef1f0,#0a1216);--paper:light-dark(#fbfcfb,#121c21);--ink:light-dark(#18252b,#e3ecee);--mute:light-dark(#5e6f75,#8ea2a8);
+--line:light-dark(#d9e0e0,#25343a);--sea:light-dark(#c3d5da,#0a151a);--sea2:light-dark(#b2c8cf,#081217);--sea3:light-dark(#a3bcc4,#060f13);
+--land:light-dark(#f7f6f1,#2b3b41);--glac:light-dark(#e3eff4,#3d555d);--glacE:light-dark(#9fbfcc,#4b6670);--road:light-dark(#7d7368,#8b8f88);
+--red:light-dark(#c8102e,#ff5a62);--chip:light-dark(#e7ecec,#1a272c);--sun:light-dark(#f2c14e,#c99a2e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,36px) max(4vw,14px)}
+.wrap{max-width:1320px;margin:0 auto}
+h1,h2,h3{font-family:"Noto Serif SC","Songti SC",serif;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.08;font-weight:900}
+h2{font-size:24px;line-height:1.25;margin-bottom:14px}
+.num{font-family:"Barlow Condensed","Noto Sans SC",sans-serif;font-variant-numeric:tabular-nums}
+.top{display:flex;flex-wrap:wrap;gap:14px 32px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.sub{color:var(--mute);margin:6px 0 0}
+.stats{display:flex;flex-wrap:wrap;gap:6px 26px}
+.stats div{border-left:2px solid var(--red);padding-left:10px}
+.stats b{display:block;font:700 26px/1.1 "Barlow Condensed",sans-serif}
+.stats span{color:var(--mute);font-size:13px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;align-items:start}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:6px;box-shadow:0 1px 0 var(--line),0 14px 30px -18px rgba(10,30,40,.35)}
+.mapsheet{padding:10px}
+.mapbox{position:relative;background:var(--sea);overflow:hidden;aspect-ratio:1000/693;border:1px solid var(--line)}
+.mapbox::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.28;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .3 0 0 0 0 .3 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.mapbox svg#map{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none}
+.mapbox.dragging svg#map,.mapbox.dragging .mk{cursor:grabbing}
+.mapbox svg.north{position:absolute;left:12px;top:10px;width:26px;height:38px}
+.coast{fill:none;stroke:var(--sea3);vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.land{fill:var(--land)}
+.glac{fill:var(--glac);stroke:var(--glacE);stroke-width:.7;vector-effect:non-scaling-stroke}
+.riv{fill:none;stroke:light-dark(#8db3c2,#3f6470);stroke-width:.8;vector-effect:non-scaling-stroke}
+.lake{fill:var(--sea);stroke:var(--sea3);stroke-width:.5;vector-effect:non-scaling-stroke}
+.rt3{fill:none;stroke:var(--road);stroke-width:.6;opacity:0;vector-effect:non-scaling-stroke;transition:opacity .3s}
+.zoomed .rt3{opacity:.45}
+.r1{fill:none;stroke:var(--road);stroke-width:1.8;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.rx{fill:none;stroke:var(--road);stroke-width:.7;opacity:.55;vector-effect:non-scaling-stroke}
+.grat{fill:none;stroke:light-dark(rgba(40,70,80,.18),rgba(160,200,210,.14));stroke-width:.7;vector-effect:non-scaling-stroke}
+.rt{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.lb{paint-order:stroke;stroke:light-dark(rgba(255,255,255,.94),rgba(20,30,34,.94));stroke-linejoin:round;fill:var(--ink);font-family:"Barlow Condensed","Noto Sans SC",sans-serif;font-weight:600}
+.lb .local-name,.gl .local-name{font-weight:500}
+.gl{fill:light-dark(#5c8294,#9cbfcb);font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:500;letter-spacing:.06em}
+.gr{fill:var(--mute);font-family:"Barlow Condensed",sans-serif;font-weight:500}
+.hint{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:2;pointer-events:none;background:color-mix(in srgb,var(--ink) 82%,transparent);color:var(--paper);font-size:13px;padding:6px 14px;border-radius:16px;white-space:nowrap;transition:opacity .5s}
+.hint.off{opacity:0}.hint .h-touch{display:none}
+@media(pointer:coarse){.hint .h-fine{display:none}.hint .h-touch{display:inline}}
+.stopdot{pointer-events:auto}
+.mk{cursor:pointer}
+.over{position:absolute;pointer-events:none}
+.scale{left:12px;bottom:10px;font:600 12px/1 "Barlow Condensed",sans-serif;color:var(--ink)}
+.attr{right:8px;bottom:6px;display:flex;flex-wrap:wrap;justify-content:end;gap:0 8px;max-width:calc(100% - 106px);pointer-events:auto;font-size:11px;color:var(--ink);background:color-mix(in srgb,var(--paper) 91%,transparent);padding:1px 6px;border-radius:3px}.attr a{color:inherit;white-space:nowrap}
+@media(max-width:600px){.attr{font-size:10px;line-height:1.4;bottom:4px}}
+.scale i{display:block;height:6px;border:1.5px solid var(--ink);border-top:0;margin-bottom:3px;background:linear-gradient(90deg,var(--ink) 50%,transparent 50%)}
+.ctl{position:absolute;right:8px;top:8px;display:flex;gap:5px;align-items:center}
+.map-zoom{display:flex;gap:4px}
+.map-zoom button{width:40px;height:40px;padding:0;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:50%;font:600 22px/1 system-ui;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.map-zoom button:disabled{opacity:.45;cursor:default}
+.zoomout,.fs{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.1)}.zoomout{display:none}
+.mapbox:fullscreen{aspect-ratio:auto;border:0}
+.info{position:absolute;left:54px;bottom:10px;right:10px;max-width:420px;background:var(--paper);border:1px solid var(--line);border-left:3px solid var(--red);padding:10px 40px 10px 12px;font-size:14px;line-height:1.5;display:none;box-shadow:0 8px 24px rgba(0,0,0,.16)}
+.info{max-height:calc(100% - 54px);overflow:auto;overscroll-behavior:contain}
+.info b{display:block;font-size:15px}.info button{position:absolute;right:4px;top:4px;width:34px;height:34px;border:0;background:none;color:var(--mute);font-size:20px;cursor:pointer}
+.strip{display:flex;gap:3px;margin-top:10px}
+.strip button{flex:var(--k) 1 0;min-width:44px;min-height:58px;border:0;border-top:4px solid var(--road);background:var(--chip);color:var(--ink);font:inherit;font-size:12px;line-height:1.2;cursor:pointer;padding:6px 4px;text-align:left;overflow:hidden}
+.strip button b{display:block;font:700 17px/1 "Barlow Condensed",sans-serif;margin-bottom:2px;white-space:nowrap}
+.strip button .dt{font:600 13px/1.2 "Barlow Condensed",sans-serif;color:var(--ink)}
+.strip button span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
+.strip button.buf{border-top-style:dashed}
+.strip button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-top-color:var(--red)}
+.strip button[aria-pressed=true] span{color:inherit;opacity:.85}
+.strip .all{flex:0 0 64px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-top:10px;align-items:center}
+.legend svg{vertical-align:-3px;margin-right:5px}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+.side{display:grid;gap:12px}
+.seg{display:flex;background:var(--chip);border-radius:8px;padding:4px}
+.seg button{flex:1;min-height:42px;border:0;border-radius:6px;background:none;color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--paper);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.14)}
+button:focus-visible,a:focus-visible{outline:3px solid #3aa0b8;outline-offset:2px}
+.strip button:focus-visible,#map:focus-visible{outline:3px solid #3aa0b8;outline-offset:-3px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.leg{padding:0;overflow:hidden}
+.leghead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;padding:16px 18px 12px;border-bottom:2px solid var(--ink)}
+.dno{font:700 46px/0.9 "Barlow Condensed",sans-serif;color:var(--red);min-width:1.4em}
+.dno small{display:block;font-size:13px;color:var(--mute);font-weight:600;margin-top:4px}
+.leghead .date{font-size:13px;color:var(--mute)}
+.leghead h3{font-size:21px;line-height:1.25}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;border-bottom:1px solid var(--line)}
+.facts div{padding:10px 14px;border-right:1px solid var(--line)}.facts div:last-child{border-right:0}
+.facts dt{font-size:12px;color:var(--mute)}.facts dd{margin:0;font:600 19px/1.2 "Barlow Condensed","Noto Sans SC",sans-serif}
+.facts dd.t{overflow-wrap:anywhere;font:500 14px/1.35 "Noto Sans SC",sans-serif}
+.pad{padding:12px 18px}
+.lab{font-size:12px;color:var(--mute);margin:0 0 6px}
+.day{position:relative;height:30px;background:light-dark(#dfe6e8,#1b2a30);border-radius:3px;overflow:hidden}
+.day .lt{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,var(--sun),light-dark(#fbe7ae,#e8c46a) 50%,var(--sun))}
+.day .tk{position:absolute;top:5px;bottom:5px;width:3px;margin-left:-1.5px;background:var(--ink);border-radius:2px}
+.dayax{display:flex;justify-content:space-between;font:500 12px/1 "Barlow Condensed",sans-serif;color:var(--mute);margin-top:4px}
+.wps{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.wps li{display:grid;grid-template-columns:3.2em 22px minmax(0,1fr);gap:8px;align-items:start;padding:5px 0;border-top:1px dashed var(--line);font-size:14px;line-height:1.4}
+.wps li:first-child{border-top:0}
+.wps .km{font:600 16px/1.2 "Barlow Condensed",sans-serif;text-align:right;color:var(--mute)}
+.wps .km.z{color:var(--ink)}
+.wps .ic{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:700 12px/1 "Barlow Condensed",sans-serif;color:#fff;background:var(--red)}
+.wps .ic.o{background:none;border:1.5px dashed var(--red);color:var(--red)}
+.wps .ic.s{border-radius:3px;background:var(--ink);color:var(--paper)}
+.wps .ic.st{background:none;border:2px solid var(--ink);color:var(--ink)}
+.wps small{display:block;color:var(--mute);font-size:12.5px}
+.tl{list-style:none;margin:0;padding:0;font-size:14.5px}
+.tl li{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+.tl li .tag{white-space:normal;overflow-wrap:anywhere}
+.tl li span:first-child{font:600 15px/1.45 "Barlow Condensed","Noto Sans SC",sans-serif;color:var(--mute);white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:3px 9px 3px 4px;border-radius:14px;background:var(--chip)}
+.chip i{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 11px/1 "Noto Sans SC",sans-serif;font-style:normal}
+.tag{display:inline-block;font:500 12px/1.6 "Noto Sans SC",sans-serif;padding:0 7px;border-radius:3px;background:var(--chip);color:var(--mute);margin-left:6px;vertical-align:3px;white-space:nowrap}
+.tag.r{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+.navs{display:flex;gap:8px;padding:12px 18px 16px;border-top:1px solid var(--line)}
+.nav{min-height:42px;padding:0 16px;border-radius:21px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}.nav:disabled{opacity:.4;cursor:default}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.grid3 .sheet{padding:16px 18px}
+.grid3 h3{font-size:18px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.grid3 p{margin:0;font-size:15px}
+.dm{width:26px;height:26px;flex:none;background:var(--ink);color:var(--paper);display:grid;place-items:center;transform:rotate(45deg);border-radius:3px}
+.dm span{transform:rotate(-45deg);font:700 14px/1 "Barlow Condensed",sans-serif}
+.ck{font-size:15px;margin:8px 0 0;padding-left:1.1em}.ck li{margin:4px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 12px;border-top:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:500;border-top:0;white-space:nowrap}
+td a{color:var(--ink)}
+td.n{white-space:nowrap;font:600 16px/1.4 "Barlow Condensed","Noto Sans SC",sans-serif}
+tbody tr[data-i]{cursor:pointer}tbody tr[data-i]:hover{background:var(--chip)}
+.gal .empty{grid-column:1/-1;margin-top:0}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.ph{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;flex-direction:column}
+.ph button{all:unset;cursor:pointer;display:block}
+.ph button:focus-visible{outline:3px solid #3aa0b8;outline-offset:-3px}
+.ph img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--chip)}
+.ph figcaption{padding:9px 12px 11px;font-size:14px;line-height:1.35;flex:1}
+.ph figcaption b{overflow-wrap:anywhere;display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.ph figcaption b .photo-name{overflow-wrap:anywhere}
+.ph figcaption b .photo-day{flex:none;font:700 14px/1.2 "Barlow Condensed",sans-serif;color:var(--red);white-space:nowrap}
+.ph small,.credit{display:block;color:var(--mute);font-size:12px;margin-top:4px}
+.ph small a,.credit a,.info a{color:inherit}
+.wps .th{width:64px;height:48px;object-fit:cover;border-radius:3px;float:right;margin:0 0 4px 8px}
+.info img{display:block;width:calc(100% + 52px);margin:-10px -40px 8px -12px;aspect-ratio:2.4/1;max-height:150px;object-fit:cover}
+.info button{z-index:1;background:var(--paper)!important;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.galf{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.galf button{min-height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.galf button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 28px;list-style:none;padding:0;margin:0;font-size:15px}
+.tips li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start}
+@media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.grid3,.tips{grid-template-columns:minmax(0,1fr)}.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.strip .all{grid-column:span 4}}
+@media(max-width:600px){.mapsheet{padding:6px}.mapbox{aspect-ratio:1/0.86}.facts dd{font-size:17px}table{font-size:14px}.stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.stack tr{display:grid;padding-block:8px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:5.5em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:5em;margin-inline-start:-5.5em;color:var(--mute);font:400 13px/1.6 "Noto Sans SC",sans-serif}.info{left:10px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>冰岛（Ísland）冬季环岛路书</h1>
+      <p class="sub">5人 · 2027年1月15日—25日 · 10晚 · 逆时针环岛 · 赫本（Höfn）是关键决策点</p>
+    </div>
+    <div class="stats">
+      <div><b>1,900–2,200 km</b><span>全程，视1/24安排</span></div>
+      <div><b>11:00–16:20</b><span>1月中旬雷克雅未克（Reykjavík）白昼</span></div>
+      <div><b>2 + 3</b><span>缓冲日 + 检查点</span></div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div>
+      <div class="sheet mapsheet">
+        <div class="mapbox" id="mapbox">
+          <svg id="map" viewBox="0 0 1000 693" preserveAspectRatio="xMidYMid meet" role="img" tabindex="0" aria-label="冰岛（Ísland）环岛路线地形图" aria-describedby="mapHelp">
+            <rect x="-3000" y="-3000" width="7000" height="7000" fill="var(--sea)"/>
+            <path id="b200" fill="var(--sea2)"/>
+            <path id="b1000" fill="var(--sea3)" opacity=".75"/>
+            <g id="grat"></g>
+            <path class="coast" id="c3" stroke-width="10" opacity=".18"/>
+            <path class="coast" id="c2" stroke-width="5" opacity=".28"/>
+            <path class="coast" id="c1" stroke-width="1.6" opacity=".9"/>
+            <path class="land" id="land"/>
+            <g id="glac"></g>
+            <image id="relief" href="relief-lo.jpg" x="0" y="0" width="1000" height="693" preserveAspectRatio="none" style="mix-blend-mode:multiply"/>
+            <path class="lake" id="lakes"/>
+            <path class="riv" id="riv"/>
+            <path class="rt3" id="rt3"/>
+            <path class="rx" id="rx"/>
+            <path class="r1" id="r1"/>
+            <g id="routes"></g>
+            <g id="marks"></g>
+            <g id="labels"></g>
+            <g id="gratlab"></g>
+          </svg>
+          <svg class="over north" viewBox="0 0 30 44" aria-hidden="true"><path d="M15 2 23 26 15 21 7 26Z" fill="var(--ink)"/><path d="M15 2 15 21 7 26Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/><text x="15" y="41" text-anchor="middle" font-family="Barlow Condensed" font-weight="700" font-size="13" fill="var(--ink)">N</text></svg>
+          <div class="hint" id="hint" aria-hidden="true"><span class="h-fine">滚轮缩放 · 拖动平移 · 双击放大</span><span class="h-touch">双指缩放 · 单指拖动</span></div>
+          <div class="over scale" id="scale"></div>
+          <div class="over attr" id="mapCredits">
+            <a href="https://gatt.natt.is/geonetwork/srv/api/records/e6712430-a63c-4ae5-9158-c89d16da6361">© Náttúrufræðistofnun（CC BY 4.0）</a>
+            <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors（ODbL）</a>
+          </div>
+          <div class="ctl" id="mapControls">
+            <div class="map-zoom" role="group" aria-label="地图缩放">
+              <button id="zoomIn" type="button" aria-label="放大地图">+</button>
+              <button id="zoomOut" type="button" aria-label="缩小地图">−</button>
+            </div>
+            <button class="zoomout" id="zoomout" type="button">看全程</button>
+            <button class="fs" id="fs" type="button" aria-label="全屏查看地图">⤢ 全屏</button>
+          </div>
+          <div class="info" id="info" role="status"><button type="button" aria-label="关闭" id="infoX">×</button><div id="infoT"></div></div>
+        </div>
+        <div class="strip" id="days" role="group" aria-label="选择日期"></div>
+      </div>
+      <div class="legend" id="legend"></div>
+      <p class="note">地形为冰岛（Ísland）官方50米高程（ÍslandsDEM v1.0）山体阴影，海岸线也由它提取；道路、湖泊、冰川来自OpenStreetMap（2026年11月28日）；等深线来自Natural Earth。路线沿OpenStreetMap道路网计算，不走F路和厄克西山口（Öxi）（939），图上里程含进出景点的支线。仅供规划，导航请用离线地图。点标记看说明。</p>
+      <p class="note" id="mapHelp">电脑上可用鼠标滚轮缩放、拖动平移、双击放大（Shift+双击缩小）；手机上双指缩放、单指拖动；也可用 + 和 − 按钮。地图获得焦点后可用方向键平移。每一天都有独立链接，例如在网址后加 #d7 直接打开第7天，#b6 打开B计划第6天。</p>
+    </div>
+
+    <div class="side">
+      <div class="seg" role="group" aria-label="方案">
+        <button type="button" id="pA" aria-pressed="true">原计划</button>
+        <button type="button" id="pB" aria-pressed="false">B计划 · 赫本（Höfn）折返</button>
+      </div>
+      <p class="sr-only" id="dayStatus" role="status"></p>
+      <div class="sheet leg" id="card"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>沿途风景</h2>
+  <div class="galf" id="galf" role="group" aria-label="按天筛选"></div>
+  <div class="gal" id="gal"></div>
+  <p class="note">照片来自维基共享资源（Wikimedia Commons），均为可自由使用的授权，已逐张核对拍摄地点；多为夏季照片，1月现场会有积雪、结冰，白天也短。点照片可以在地图上看那一天。</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>原计划的三个检查点</h2>
+  <div class="grid3">
+    <div class="sheet"><h3><span class="dm"><span>1</span></span>1/19晚 · 赫本（Höfn）<span class="tag r">最重要</span></h3>
+      <p>看20、21日东部峡湾（Austfirðir）1号环岛公路（Hringvegurinn）和默德吕达尔高原（Möðrudalsöræfi）的路况与风速预报。</p>
+      <ul class="ck">
+        <li>两段都预计可通行、没有橙色或红色预警 → 按原计划东行</li>
+        <li>一段封闭但预计24小时内重开 → 赫本（Höfn）多住一晚，用1/22缓冲补回（21日到埃伊尔斯塔济（Egilsstaðir），22日经米湖（Mývatn）到阿克雷里（Akureyri））</li>
+        <li>封路持续或有暴风雪预警 → 改走B计划</li>
+      </ul></div>
+    <div class="sheet"><h3><span class="dm"><span>2</span></span>1/20晚 · 埃伊尔斯塔济（Egilsstaðir）</h3>
+      <p>看21日高原。封了就在埃伊尔斯塔济（Egilsstaðir）多等一晚，用掉22日缓冲；到22日仍封，就改走南线回雷克雅未克（Reykjavík），约650 km，分两天走。</p></div>
+    <div class="sheet"><h3><span class="dm"><span>3</span></span>1/22晚 · 阿克雷里（Akureyri）</h3>
+      <p>看23日厄克斯纳达尔山口（Öxnadalsheiði）和霍尔塔沃尔杜山口（Holtavörðuheiði）。封了就留在阿克雷里（Akureyri），24日再走，仍赶得上25日航班。</p></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>每日路线总表</h2>
+  <div class="sheet" style="padding:4px 8px">
+  <table class="stack" id="tbl"><thead><tr><th scope="col">日期</th><th scope="col">路线</th><th scope="col">公里/纯驾驶</th><th scope="col">最高海拔</th><th scope="col">住宿</th><th scope="col">整组目标价/晚</th></tr></thead><tbody></tbody></table>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>路上要记住的</h2>
+  <ul class="tips" id="tips"></ul>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>核对记录 · 2026年11月29日</h2>
+  <div class="sheet" style="padding:4px 8px">
+  <table class="stack"><thead><tr><th scope="col">项目</th><th scope="col">核对结果</th><th scope="col">来源</th></tr></thead><tbody>
+  <tr><td>月相</td><td>1/15上弦月（20:34 UTC），1/22满月（12:17 UTC），与计划一致</td><td><a href="https://aa.usno.navy.mil/calculated/moon/phases?year=2027">USNO</a></td></tr>
+  <tr><td>白昼</td><td>雷克雅未克（Reykjavík）1月15日日出约10:54、日落约16:20，与"约11:00—16:20"一致</td><td><a href="https://www.timeanddate.com/astronomy/iceland/reykjavik">timeanddate</a></td></tr>
+  <tr><td>瓦兹拉山隧道（Vaðlaheiðargöng）</td><td>3.5吨以下单程2,216 ISK（约合 16 欧元）（2026年3月2日起），前后24小时内付，与计划一致</td><td><a href="https://www.veggjald.is/en/pricing">veggjald.is</a></td></tr>
+  <tr><td>霍纳峡湾收费桥（Hornafjarðarfljót）</td><td>2026年9月1日起收费：单程1,500 ISK（约合 11 欧元），同月2–5次每次950 ISK（约合 7 欧元），与计划一致；收费点是赫本（Höfn）西北的霍纳峡湾新桥（Hornafjarðarfljót）</td><td><a href="https://www.vegagerdin.is/en/spolur">Vegagerðin</a></td></tr>
+  <tr><td>沃克温泉（Vök Baths）</td><td>冬季12:00–22:00，成人7,490 ISK（约合 55 欧元）（计划写约54 欧元，已改为官网价）</td><td><a href="https://vokbaths.is/en/?p=209229">vokbaths.is</a></td></tr>
+  <tr><td>大地温泉（Jarðböðin við Mývatn）</td><td>12:00–22:00，原米湖天然温泉（Jarðböðin við Mývatn）；官网标价7,400–7,900 ISK 起（约合 54–58 欧元），随时段浮动</td><td><a href="https://www.earthlagoon.is/">earthlagoon.is</a></td></tr>
+  <tr><td>天空温泉（Sky Lagoon）／蓝湖（Bláa lónið）</td><td>比价页（2026年7月）：天空温泉（Sky Lagoon）Saman约13,990 ISK 起（约合 102 欧元），蓝湖（Bláa lónið）Comfort约11,990 ISK 起（约合 87 欧元）；原计划给出的天空温泉（Sky Lagoon）低位参考为 12,990 ISK 起（约合 95 欧元）未能核实，已改</td><td><a href="https://www.iceland-highlights.com/iceland-geothermal-lagoons-compared/">Iceland Highlights</a></td></tr>
+  <tr><td>冰洞团</td><td>成人23,500 ISK（约合 171 欧元），约3–4小时，杰古沙龙冰河湖（Jökulsárlón）咖啡馆旁集合；<b>取消政策是提前48小时退90%</b>，和计划里"多数24小时前可免费取消"不同，订之前看清条款</td><td><a href="https://www.iceland-highlights.com/tour/ice-cave-tour-from-glacier-lagoon/">Iceland Highlights</a></td></tr>
+  <tr><td>路线与里程</td><td>改用OpenStreetMap道路网（2026年11月28日快照）重新计算，不走F路和厄克西山口（Öxi）（939）；1/20约271 km（计划约260），1/23约391 km（计划约390）；1/16只画经秘密温泉（Gamla laugin）的路线，约157 km（计划约200）；1/24实线到凯夫拉维克（Keflavík）约96 km，虚线经斯奈山半岛（Snæfellsnes）往返雷克雅未克（Reykjavík）约452 km，计划区间为150–400 km</td><td><a href="https://download.geofabrik.de/europe/iceland/index.html">Geofabrik / OSM</a></td></tr>
+  <tr><td>海拔</td><td>由冰岛（Ísland）官方50米高程模型沿路线采样，隧道段按两端洞口高度连线；数值为估算，非路牌标高</td><td><a href="https://gatt.natt.is/geonetwork/srv/api/records/e6712430-a63c-4ae5-9158-c89d16da6361">ÍslandsDEM v1.0</a></td></tr>
+  <tr><td>地点坐标</td><td>与维基百科和OpenStreetMap逐一比对，偏差超过2 km的已修正（厄克斯纳达尔山口（Öxnadalsheiði）、沃克温泉（Vök Baths）、森林温泉（Skógarböðin）、收费桥）</td><td>Wikipedia · OSM</td></tr>
+  </tbody></table></div>
+  <p class="note">房价、租车价、餐饮等预算是计划里的估算区间，未逐项核对；出发前请再以官方实时信息为准。</p>
+  <p class="note">外币换算按 2026 年 11 月 27 日欧洲央行参考汇率（1 欧元 = 137.20 ISK），四舍五入到整欧元。实际支付以结账为准。<a href="https://www.ecb.europa.eu/stats/exchange/eurofxref/shared/pdf/2026/11/20261127.pdf">汇率来源</a></p>
+</div></section>
+
+<script src="data.js"></script>
+<script>
+{
+const MAP=window.MAP;
+const VIAS={"A":[{"via":["kef",[64.06,-21.95],"thing","selfoss"]},{"via":["selfoss","geysir","gullfoss","secret","hella"]},{"via":["hella","hvols","selja","skoga","solh","dyrh","reyn","vik"]},{"via":["vik","eldh","fjadr","kirk","skaft","hof","fjall","jok","hali"]},{"via":["hali","jok","horn","stokk","hofn"]},{"via":["hofn","djupi","breid","fask","reyd","egils","vok"]},{"via":["egils","modru","hverir","grjot","dimmu","reykja","earth"]},{"via":["reykja","skutu","goda","vadla","akur","forest"]},{"via":["akur","oxna","blond","holta","grab","borg","rvk"]},{"via":["rvk","brimk","gunnu","bridge","blue","kefl"],"alt":["rvk","borg","arnar","djupa","kirkju","grund","borg","rvk"]},{"via":["rvk","kef"]}],"B":[{"via":["hofn","jok","fjall","hof","skaft","kirk"]},{"via":["kirk","fjadr","eldh","vik"]},{"via":["vik","skoga","selja","hvols","hella","selfoss","hvera","rvk"]},{"via":["rvk","borg","arnar","djupa","kirkju","grund","borg","rvk"]},{"via":["rvk","brimk","gunnu","bridge","blue","kefl"]}]};
+const k=0.42261826174069944,L0=-24.7,A1=66.62,SX=205.75665940456508,KMU=0.5405;
+const P=(la,lo)=>[(lo-L0)*k*SX,(A1-la)*SX];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PL={"kef":["凯夫拉维克国际机场（Keflavíkurflugvöllur）",63.985,-22.605,"1/15落地提车，1/25加满油还车、乘接驳到航站楼，按起飞前3小时到达规划。"],"rvk":["雷克雅未克（Reykjavík）",64.146,-21.94,"1/23—1/24住宿（或1/24改住凯夫拉维克（Keflavík））。选停车方便的公寓。"],"thing":["辛格维利尔（Þingvellir）",64.256,-21.13,"1/15时间够就去，赶在天黑前看裂谷；下午才落地就挪到1/16上午。"],"selfoss":["塞尔福斯（Selfoss）",63.933,-20.997,"1/15住宿：镇上带厨房公寓，超市方便。"],"geysir":["盖锡尔间歇泉区（Geysir）",64.31,-20.302,"看斯特罗库尔间歇泉（Strokkur）喷发。"],"gullfoss":["黄金瀑布（Gullfoss）",64.327,-20.121,"只走开放的观景平台。"],"secret":["秘密温泉（Gamla laugin）",64.137,-20.309,"可删。弗吕济尔（Flúðir），约3,800 ISK 起（约合 28 欧元），黄金圈（Gullni hringurinn）上顺路，最便宜。"],"kerid":["凯里德火山口（Kerið）",64.041,-20.885,"可删，火山口，与秘密温泉（Gamla laugin）二选一。"],"hella":["海拉（Hella）",63.836,-20.4,"1/16住宿：海拉（Hella）或霍尔斯沃德吕尔（Hvolsvöllur），农场小屋或公寓。"],"hvols":["霍尔斯沃德吕尔（Hvolsvöllur）",63.752,-20.224,"1/16住宿的另一选择。"],"selja":["塞里雅兰瀑布（Seljalandsfoss）",63.616,-19.989,"顺路看旁边的格柳夫拉布伊瀑布（Gljúfrabúi）；结冰时不绕到瀑布后方。"],"skoga":["斯科加瀑布（Skógafoss）",63.532,-19.511,""],"solh":["索尔黑马冰川（Sólheimajökull）",63.53,-19.37,"从停车场步行看冰舌，上冰川必须跟团。"],"dyrh":["迪霍拉里海岬（Dyrhólaey）",63.402,-19.129,"可删，上山路结冰或封闭就跳过。"],"reyn":["雷尼斯黑沙滩（Reynisfjara）",63.404,-19.045,"远离海浪，留意警示灯。"],"vik":["维克（Vík）",63.419,-19.006,"1/17住宿，镇上超市补给。"],"myrd":["米达尔冰川冲积平原（Mýrdalssandur）",63.5,-18.7,"沙漠路段风大，出发前先查风速；风速超过25 m/s不要上路。"],"eldh":["埃尔德熔岩原（Eldhraun）",63.7459,-18.161,"在路边停车场观景。"],"fjadr":["羽毛峡谷（Fjaðrárgljúfur）",63.771,-18.172,"可删，以现场是否开放为准。"],"kirk":["教堂镇（Kirkjubæjarklaustur）",63.789,-18.051,"加满油，往东加油站很少。B计划1/20住这里。"],"skaft":["斯卡夫塔山（Skaftafell）",64.016,-16.966,"往返黑瀑布（Svartifoss）约1.5–2小时，结冰时戴简易冰爪；或只走冰川观景短道。"],"fjall":["菲亚特冰河湖（Fjallsárlón）",64.016,-16.369,"小杰古沙龙冰河湖（Jökulsárlón）。"],"jok":["杰古沙龙冰河湖（Jökulsárlón）",64.048,-16.179,"1/19上午冰洞团多数在杰古沙龙冰河湖（Jökulsárlón）集合，约2.5–4小时，提前15分钟签到。之后看杰古沙龙冰河湖（Jökulsárlón）和钻石沙滩（Breiðamerkursandur），远离海浪。"],"hali":["哈利（Hali）／霍夫（Hof）",64.118,-15.99,"1/18住宿：哈利（Hali）、霍夫（Hof）或杰古沙龙冰河湖（Jökulsárlón）附近。选择少、价格高，最先订；提前备好吃的。"],"horn":["霍纳峡湾收费桥（Hornafjarðarfljót）",64.322,-15.36,"2026年9月1日起收费：3.5吨以下单程1,500 ISK（约合 11 欧元），同月第2–5次每次950 ISK（约合 7 欧元）；摄像头自动识别车牌，在spolur.is付费。1/19从杰古沙龙冰河湖（Jökulsárlón）开往赫本（Höfn）时会经过。"],"stokk":["斯托克斯内斯（Stokksnes）· 维斯特拉霍恩山（Vestrahorn）",64.248,-14.97,"看日落，需在维京咖啡馆（Viking Café）买进入私人道路的票。"],"hofn":["赫本（Höfn）",64.254,-15.212,"1/19住宿 · 检查点①。晚上吃龙虾，看20、21日路况决定东行或B计划。"],"djupi":["都皮沃古尔（Djúpivogur）",64.656,-14.283,"休息、加油。"],"oxi":["厄克西山口（Öxi）（939号路）",64.83,-14.62,"冬季关闭，导航要避开它，走1号环岛公路（Hringvegurinn）沿海线。"],"breid":["布雷达尔斯维克（Breiðdalsvík）",64.792,-14.006,""],"fask":["法斯克鲁兹峡湾（Fáskrúðsfjörður）",64.933,-14.008,"经隧道去雷达尔峡湾（Reyðarfjörður）。"],"reyd":["雷达尔峡湾（Reyðarfjörður）",65.033,-14.218,""],"fjard":["菲亚达尔山口（Fjarðarheiði）",65.26,-14.2,"只有山口开放、天还亮时才考虑顺路塞济斯菲厄泽（Seyðisfjörður）。"],"egils":["埃伊尔斯塔济（Egilsstaðir）",65.265,-14.395,"1/20住宿 · 检查点②。1/21出发前加满油：米湖（Mývatn）到斯基厄尔多夫斯塔济（Skjöldólfsstaðir）之间约113 km没有加油站。"],"vok":["沃克温泉（Vök Baths）",65.3031,-14.4475,"1/20晚，在埃伊尔斯塔济（Egilsstaðir）附近的乌里达湖（Urriðavatn）边。官网：冬季（9/16–6/14）每天12:00–22:00，成人7,490 ISK（约合 55 欧元）；每时段名额有限，提前订。"],"modru":["默德吕达尔高原（Möðrudalsöræfi）",65.38,-15.88,"1号环岛公路（Hringvegurinn）最容易封的路段之一，务必白天通过。"],"dett":["黛提瀑布（Dettifoss）",65.815,-16.384,"不列入基础行程：862号路冬季常不维护，只有路况网显示可通行时才考虑。"],"hverir":["惠维尔地热区（Hverir）· 纳马山口（Námaskarð）",65.641,-16.809,"地热区。"],"earth":["大地温泉（Jarðböðin við Mývatn）",65.631,-16.85,"1/21晚，原米湖天然温泉（Jarðböðin við Mývatn）。官网：每天12:00–22:00，成人约7,400–7,900 ISK 起（约合 54–58 欧元），随时段浮动。"],"grjot":["格尔乔塔加温泉洞（Grjótagjá）",65.626,-16.883,"温泉洞，不可下水。"],"dimmu":["黑暗城堡熔岩区（Dimmuborgir）",65.591,-16.912,"熔岩区。"],"reykja":["雷克雅利兹（Reykjahlíð）· 米湖（Mývatn）",65.645,-16.912,"1/21住宿：选择少，第二个订。晴天就追极光。"],"skutu":["斯库图斯塔济假火山口（Skútustaðagígar）",65.5714,-17.0337,"假火山口。"],"goda":["众神瀑布（Goðafoss）",65.683,-17.55,""],"vadla":["瓦兹拉山隧道（Vaðlaheiðargöng）",65.7,-17.93,"单程2,216 ISK（约合 16 欧元）（官网，2026年3月2日起），通过前后24小时内在veggjald.is付费。"],"forest":["森林温泉（Skógarböðin）",65.6699,-18.0418,"可选。Warm票成人7,490 ISK（约合 55 欧元），离阿克雷里（Akureyri）市中心约5分钟车程。"],"akur":["阿克雷里（Akureyri）",65.683,-18.09,"1/22住宿 · 检查点③。市区公寓，确认有停车位；Bónus补给。"],"oxna":["厄克斯纳达尔山口（Öxnadalsheiði）",65.468,-18.697,"1/23要过的山口之一，封了就留在阿克雷里（Akureyri）。"],"blond":["布伦迪欧斯（Blönduós）",65.66,-20.287,"途中休息。"],"holta":["霍尔塔沃尔杜山口（Holtavörðuheiði）",64.9997,-21.0686,"1/23要过的第二个山口。"],"grab":["格拉布罗克火山口（Grábrók）",64.77,-21.543,"火山口，顺路。"],"borg":["博尔加内斯（Borgarnes）",64.539,-21.92,"途中休息。"],"brimk":["海浪池（Brimketill）",63.8191,-22.606,"雷克雅内斯半岛（Reykjanesskagi）。"],"gunnu":["贡努赫韦尔地热区（Gunnuhver）",63.819,-22.684,"地热区。"],"bridge":["大陆桥（Brú milli heimsálfa）",63.868,-22.675,"欧亚与北美板块之间的桥。"],"blue":["蓝湖（Bláa lónið）",63.88,-22.449,"Comfort约11,990 ISK 起（约合 87 欧元）（2026年7月比价），离凯夫拉维克国际机场（Keflavíkurflugvöllur）近，可接在还车前。"],"sky":["天空温泉（Sky Lagoon）",64.1165,-21.9464,"在雷克雅未克（Reykjavík）边上，含七步水疗。Saman Pass约13,990 ISK 起（约合 102 欧元）（2026年7月比价，随时段浮动）。"],"kefl":["凯夫拉维克（Keflavík）",64,-22.56,"25日航班若在中午前起飞，24日晚改住这里。"],"kirkju":["教会山（Kirkjufell）",64.941,-23.306,"斯奈山半岛（Snæfellsnes）。"],"arnar":["阿尔纳斯塔皮（Arnarstapi）",64.767,-23.623,""],"djupa":["久帕隆黑沙滩（Djúpalónssandur）",64.752,-23.9,""],"grund":["格伦达菲厄泽（Grundarfjörður）",64.924,-23.258,"B计划1/23可在半岛住一晚。"],"hvera":["惠拉盖尔济（Hveragerði）",64,-21.19,"B计划1/22途中可停。"],"hof":["霍夫（Hof）",63.896,-16.705,"1/18住宿的另一选择，靠近斯卡夫塔山（Skaftafell）。"],"diamond":["钻石沙滩（Breiðamerkursandur）",64.044,-16.177,"杰古沙龙冰河湖（Jökulsárlón）出海口对面的黑沙滩，冰块被冲上岸。远离海浪。"]};
+const mapNames={"kef":["凯夫拉维克国际机场","Keflavíkurflugvöllur"],"rvk":["雷克雅未克","Reykjavík"],"thing":["辛格维利尔","Þingvellir"],"selfoss":["塞尔福斯","Selfoss"],"geysir":["盖锡尔间歇泉区","Geysir"],"gullfoss":["黄金瀑布","Gullfoss"],"secret":["秘密温泉","Gamla laugin"],"kerid":["凯里德火山口","Kerið"],"hella":["海拉","Hella"],"hvols":["霍尔斯沃德吕尔","Hvolsvöllur"],"selja":["塞里雅兰瀑布","Seljalandsfoss"],"skoga":["斯科加瀑布","Skógafoss"],"solh":["索尔黑马冰川","Sólheimajökull"],"dyrh":["迪霍拉里海岬","Dyrhólaey"],"reyn":["雷尼斯黑沙滩","Reynisfjara"],"vik":["维克","Vík"],"myrd":["米达尔冰川冲积平原","Mýrdalssandur"],"eldh":["埃尔德熔岩原","Eldhraun"],"fjadr":["羽毛峡谷","Fjaðrárgljúfur"],"kirk":["教堂镇","Kirkjubæjarklaustur"],"skaft":["斯卡夫塔山","Skaftafell"],"fjall":["菲亚特冰河湖","Fjallsárlón"],"jok":["杰古沙龙冰河湖","Jökulsárlón"],"hali":["哈利","Hali"],"horn":["霍纳峡湾收费桥","Hornafjarðarfljót"],"stokk":["斯托克斯内斯","Stokksnes"],"hofn":["赫本","Höfn"],"djupi":["都皮沃古尔","Djúpivogur"],"oxi":["厄克西山口","Öxi"],"breid":["布雷达尔斯维克","Breiðdalsvík"],"fask":["法斯克鲁兹峡湾","Fáskrúðsfjörður"],"reyd":["雷达尔峡湾","Reyðarfjörður"],"fjard":["菲亚达尔山口","Fjarðarheiði"],"egils":["埃伊尔斯塔济","Egilsstaðir"],"vok":["沃克温泉","Vök Baths"],"modru":["默德吕达尔高原","Möðrudalsöræfi"],"dett":["黛提瀑布","Dettifoss"],"hverir":["惠维尔地热区","Hverir"],"earth":["大地温泉","Jarðböðin við Mývatn"],"grjot":["格尔乔塔加温泉洞","Grjótagjá"],"dimmu":["黑暗城堡熔岩区","Dimmuborgir"],"reykja":["雷克雅利兹","Reykjahlíð"],"skutu":["斯库图斯塔济假火山口","Skútustaðagígar"],"goda":["众神瀑布","Goðafoss"],"vadla":["瓦兹拉山隧道","Vaðlaheiðargöng"],"forest":["森林温泉","Skógarböðin"],"akur":["阿克雷里","Akureyri"],"oxna":["厄克斯纳达尔山口","Öxnadalsheiði"],"blond":["布伦迪欧斯","Blönduós"],"holta":["霍尔塔沃尔杜山口","Holtavörðuheiði"],"grab":["格拉布罗克火山口","Grábrók"],"borg":["博尔加内斯","Borgarnes"],"brimk":["海浪池","Brimketill"],"gunnu":["贡努赫韦尔地热区","Gunnuhver"],"bridge":["大陆桥","Brú milli heimsálfa"],"blue":["蓝湖","Bláa lónið"],"sky":["天空温泉","Sky Lagoon"],"kefl":["凯夫拉维克","Keflavík"],"kirkju":["教会山","Kirkjufell"],"arnar":["阿尔纳斯塔皮","Arnarstapi"],"djupa":["久帕隆黑沙滩","Djúpalónssandur"],"grund":["格伦达菲厄泽","Grundarfjörður"],"hvera":["惠拉盖尔济","Hveragerði"],"hof":["霍夫","Hof"],"diamond":["钻石沙滩","Breiðamerkursandur"]};
+const glacierNames={"Vatnajökull":["瓦特纳冰川","Vatnajökull"],"Hofsjökull":["霍夫斯冰川","Hofsjökull"],"Mýrdalsjökull":["米达尔冰川","Mýrdalsjökull"],"Langjökull":["朗格冰川","Langjökull"]};
+const PHOTOS=[
+ {
+  "k": "thing",
+  "file": "Þingvellir from the information centre.JPG",
+  "author": "Ivan Sabljak",
+  "license": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Þingvellir_from_the_information_centre.JPG",
+  "modified": "裁切为4:3并缩小"
+ },
+ {
+  "k": "geysir",
+  "file": "Strokkur Geysir (14135319580) (cropped).jpg",
+  "author": "Christoph Strässler",
+  "license": "CC BY-SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Strokkur_Geysir_(14135319580)_(cropped).jpg",
+  "modified": "裁切为4:3并缩小"
+ },
+ {
+  "k": "gullfoss",
+  "file": "Gullfoss from the Air (cropped).jpg",
+  "author": "Nickspix",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Gullfoss_from_the_Air_(cropped).jpg",
+  "modified": "裁切为4:3并缩小"
+ },
+ {
+  "k": "kerid",
+  "file": "Crater volcánico Kerið, Suðurland, Islandia, 2014-08-16, DD 151.jpg",
+  "author": "Diego Delso",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Crater_volcánico_Kerið,_Suðurland,_Islandia,_2014-08-16,_DD_151.jpg",
+  "modified": "裁切为4:3并缩小"
+ },
+ {
+  "k": "selja",
+  "file": "Seljalandsfoss in Winter.jpg",
+  "author": "Eric Kilby",
+  "license": "CC BY-SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Seljalandsfoss_in_Winter.jpg",
+  "modified": "裁切为4:3并缩小"
+ },
+ {
+  "k": "skoga",
+  "file": "Skógafoss Waterfall, Iceland, 20240720 1320 2981.jpg",
+  "author": "Jakub Hałun",
+  "license": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Skógafoss_Waterfall,_Iceland,_20240720_1320_2981.jpg",
+  "modified": "裁切为4:3并缩小"
+ },
+ {
+  "k": "solh",
+  "file": "Solheimajokul03(js).jpg",
+  "author": "Jerzystrzelecki",
+  "license": "CC BY 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Solheimajokul03(js).jpg",
+  "modified": "裁切为4:3并缩小"
+ },
+ {
+  "k": "dyrh",
+  "file": "Dyrhólaey, Suðurland, Islandia, 2014-08-17, DD 140.jpg",
+  "author": "Diego Delso",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Dyrhólaey,_Suðurland,_Islandia,_2014-08-17,_DD_140.jpg",
+  "modified": "裁切为4:3并缩小"
+ },
+ {
+  "k": "reyn",
+  "file": "Reynisfjara Beach Looking West Towards Dyrhólaey.jpg",
+  "author": "Strwiki2017",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Reynisfjara_Beach_Looking_West_Towards_Dyrhólaey.jpg",
+  "modified": "裁切为4:3并缩小"
+ },
+ {
+  "k": "eldh",
+  "file": "Route 1 , Between Vik and Kirkjubæjarklaustur - panoramio (7).jpg",
+  "author": "Patrick Nouhailler",
+  "license": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Route_1_,_Between_Vik_and_Kirkjubæjarklaustur_-_panoramio_(7).jpg",
+  "modified": "裁切为4:3并缩小"
+ },
+ {
+  "k": "fjadr",
+  "file": "Iceland 2008-05-27 (2684049831).jpg",
+  "author": "Guillaume Baviere",
+  "license": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Iceland_2008-05-27_(2684049831).jpg",
+  "modified": "裁切为4:3并缩小"
+ },
+ {
+  "k": "skaft",
+  "file": "SvartifossWinter.jpg",
+  "author": "Andreas Tille",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:SvartifossWinter.jpg",
+  "modified": "裁切为4:3并缩小"
+ },
+ {
+  "k": "fjall",
+  "file": "Fjallsárlón Iceland 2016 06.jpg",
+  "author": "Unukorno",
+  "license": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Fjallsárlón_Iceland_2016_06.jpg",
+  "modified": "裁切为4:3并缩小"
+ },
+ {
+  "k": "jok",
+  "file": "Jökulsárlón glacier lagoon, Iceland, 20240718 1607 2326.jpg",
+  "author": "Jakub Hałun",
+  "license": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Jökulsárlón_glacier_lagoon,_Iceland,_20240718_1607_2326.jpg",
+  "modified": "裁切为4:3并缩小"
+ },
+ {
+  "k": "diamond",
+  "file": "Glacier in Diamond Beach (Jökulsárlón) Iceland.jpg",
+  "author": "Bar Harel",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Glacier_in_Diamond_Beach_(Jökulsárlón)_Iceland.jpg",
+  "modified": "裁切为4:3并缩小"
+ },
+ {
+  "k": "stokk",
+  "file": "Vestrahorn and Stokksnes beach in Iceland.jpg",
+  "author": "Daniel Oberhaus",
+  "license": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Vestrahorn_and_Stokksnes_beach_in_Iceland.jpg",
+  "modified": "裁切为4:3并缩小"
+ },
+ {
+  "k": "hverir",
+  "file": "Fumarole at the Námafjall Hverir Geothermal Area (29345233548).jpg",
+  "author": "Joe deSousa",
+  "license": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:Fumarole_at_the_Námafjall_Hverir_Geothermal_Area_(29345233548).jpg",
+  "modified": "裁切为4:3并缩小"
+ },
+ {
+  "k": "grjot",
+  "file": "Grjótagjá caves in summer 2009 (2).jpg",
+  "author": "Chmee2",
+  "license": "CC BY 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Grjótagjá_caves_in_summer_2009_(2).jpg",
+  "modified": "裁切为4:3并缩小"
+ },
+ {
+  "k": "dimmu",
+  "file": "Dimmuborgir-stígur.jpg",
+  "author": "Gestur Pálsson",
+  "license": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Dimmuborgir-stígur.jpg",
+  "modified": "裁切为4:3并缩小"
+ },
+ {
+  "k": "goda",
+  "file": "GothafossWinter.jpg",
+  "author": "Andreas Tille",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:GothafossWinter.jpg",
+  "modified": "裁切为4:3并缩小"
+ },
+ {
+  "k": "akur",
+  "file": "Akureyrarkirkja - panoramio (1).jpg",
+  "author": "Jon Gretarsson",
+  "license": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Akureyrarkirkja_-_panoramio_(1).jpg",
+  "modified": "裁切为4:3并缩小"
+ },
+ {
+  "k": "kirkju",
+  "file": "Kirkjufell, Vesturland, Islandia, 2014-08-14, DD 094.JPG",
+  "author": "Diego Delso",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Kirkjufell,_Vesturland,_Islandia,_2014-08-14,_DD_094.JPG",
+  "modified": "裁切为4:3并缩小"
+ },
+ {
+  "k": "arnar",
+  "file": "Arnarstapi 2024 (0754).jpg",
+  "author": "Steinninn",
+  "license": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Arnarstapi_2024_(0754).jpg",
+  "modified": "裁切为4:3并缩小"
+ },
+ {
+  "k": "djupa",
+  "file": "Djúpalónssandur.JPG",
+  "author": "TommyBee",
+  "license": "公有领域",
+  "url": "https://commons.wikimedia.org/wiki/File:Djúpalónssandur.JPG",
+  "modified": "裁切为4:3并缩小"
+ },
+ {
+  "k": "gunnu",
+  "file": "Gunnuhver geothermal area.jpg",
+  "author": "Veggiegalaxy",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Gunnuhver_geothermal_area.jpg",
+  "modified": "裁切为4:3并缩小"
+ }
+];const PH={};PHOTOS.forEach(p=>PH[p.k]=p);
+function credit(p){
+  const license=p.license.match(/^CC (BY(?:-SA)?) ([\d.]+)$/);
+  const cc=license?`https://creativecommons.org/licenses/${license[1].toLowerCase()}/${license[2]}/`:
+    p.license==='CC0'?'https://creativecommons.org/publicdomain/zero/1.0/':null;
+  const name=esc(p.license);
+  return `照片：${p.license==='公有领域'?'':'© '}${esc(p.author)} · ${cc?`<a href="${cc}">${name}</a>`:name} · <a href="${esc(p.url)}" title="${esc(p.file)}">维基共享资源</a>${p.modified?` · ${esc(p.modified)}`:''}`;
+}
+const photoSize=key=>['jok','kirkju','skoga'].includes(key)?'width="1200" height="900"':'width="720" height="540"';
+const W=(la,lo)=>[la,lo];
+const ROAD={ // reusable stretches of Route 1, west→east order
+ south:['selfoss',W(63.90,-20.70),'hella','hvols',W(63.67,-20.08),'selja',W(63.57,-19.78),'skoga','solh',W(63.45,-19.25),'vik'],
+ sand:['vik',W(63.48,-18.80),'myrd',W(63.58,-18.48),'eldh','kirk',W(63.80,-17.70),W(63.87,-17.40),W(63.96,-17.12),'skaft',W(63.95,-16.84),W(63.90,-16.70),W(63.95,-16.50),'fjall','jok'],
+ toHofn:['jok','hali',W(64.17,-15.75),W(64.23,-15.52),'horn',W(64.30,-15.25),'hofn']
+};
+const rev=a=>a.slice().reverse();
+
+const DAYS_A=[
+{d:'1/15',w:'周五',t:'抵达、提车',stay:'塞尔福斯（Selfoss）',km:'120–160 km · 2–2.5 h',price:'250–380 欧元',
+ stops:['kef','?thing','selfoss'],
+ path:['kef',W(64.03,-22.25),W(64.10,-21.95),W(64.17,-21.70),W(64.23,-21.38),'thing',W(64.15,-21.06),W(64.02,-21.02),'selfoss'],
+ tl:[['11:30–13:30','落地、入境、取行李，乘接驳车到租车门店'],['13:30–14:00','提车：拍车况，确认钉胎、油种，所有驾驶员都已列入合同'],['14:00–15:00','在Bónus或Krónan采购2–3天食材'],['15:00–16:20','时间够就去辛格维利尔（Þingvellir），赶在天黑前看裂谷；否则直接去塞尔福斯（Selfoss）'],['晚上','入住、自炊，查看第二天路况。首日不安排蓝湖（Bláa lónið），也不远距离追极光']]},
+{d:'1/16',w:'周六',t:'黄金圈（Gullni hringurinn）',stay:'海拉（Hella）或霍尔斯沃德吕尔（Hvolsvöllur）',km:'约200 km · 3 h',price:'250–380 欧元',
+ stops:['geysir','gullfoss','?secret','?kerid','hella'],
+ path:['selfoss',W(64.06,-20.85),W(64.21,-20.72),'geysir','gullfoss',W(64.26,-20.25),'secret',W(64.00,-20.36),W(63.90,-20.40),'hella'],
+ tl:[['09:30','从塞尔福斯（Selfoss）出发；若前一天没去辛格维利尔（Þingvellir），提前到08:30出发，先去辛格维利尔（Þingvellir）'],['10:30–11:15','盖锡尔间歇泉区（Geysir），看斯特罗库尔间歇泉（Strokkur）喷发'],['11:15–12:15','黄金瀑布（Gullfoss），只走开放的观景平台'],['12:30–14:30','可删：秘密温泉（Gamla laugin）（弗吕济尔（Flúðir））泡温泉，或去凯里德火山口（Kerið）'],['15:00–16:00','前往海拉（Hella）或霍尔斯沃德吕尔（Hvolsvöllur）入住，加油']]},
+{d:'1/17',w:'周日',t:'南岸（Suðurströnd）瀑布与黑沙滩',stay:'维克（Vík）',km:'约120 km · 2 h',price:'280–420 欧元',
+ stops:['selja','skoga','solh','?dyrh','reyn','vik'],
+ path:['hella','hvols',W(63.67,-20.08),'selja',W(63.57,-19.78),'skoga','solh',W(63.45,-19.25),'dyrh',W(63.43,-19.09),'reyn',W(63.42,-19.03),'vik'],
+ tl:[['10:00','塞里雅兰瀑布（Seljalandsfoss），顺路看旁边的格柳夫拉布伊瀑布（Gljúfrabúi）；结冰时不绕到瀑布后方'],['11:30','斯科加瀑布（Skógafoss）'],['12:30','索尔黑马冰川（Sólheimajökull）：从停车场步行看冰舌，上冰川必须跟团'],['14:00','可删：迪霍拉里海岬（Dyrhólaey），上山路结冰或封闭就跳过'],['15:00','雷尼斯黑沙滩（Reynisfjara）：远离海浪，留意警示灯'],['16:00','维克（Vík）入住，在镇上超市补给']]},
+{d:'1/18',w:'周一',t:'斯卡夫塔山（Skaftafell）',stay:'哈利（Hali）、霍夫（Hof）或杰古沙龙冰河湖（Jökulsárlón）附近',km:'约220 km · 3 h',price:'350–500 欧元',
+ stops:['eldh','?fjadr','kirk','skaft','fjall','hali'],
+ path:[...ROAD.sand.slice(0,-1),'hali'],
+ tl:[['08:30','从维克（Vík）出发；米达尔冰川冲积平原（Mýrdalssandur）风大，出发前先查风速'],['09:45','埃尔德熔岩原（Eldhraun），在路边停车场观景'],['10:30','可删：羽毛峡谷（Fjaðrárgljúfur），以现场是否开放为准'],['11:30','在教堂镇（Kirkjubæjarklaustur）加满油，往东加油站很少'],['12:45–14:45','斯卡夫塔山（Skaftafell）：往返黑瀑布（Svartifoss）约1.5–2小时，路面结冰时戴简易冰爪；或只走冰川观景短道'],['15:15','菲亚特冰河湖（Fjallsárlón）'],['16:00','入住哈利（Hali）、霍夫（Hof）或杰古沙龙冰河湖（Jökulsárlón）附近，第二天早上赶冰洞团']]},
+{d:'1/19',w:'周二',t:'冰洞与杰古沙龙冰河湖（Jökulsárlón）',stay:'赫本（Höfn）（决策点）',km:'约120 km · 2 h',price:'280–420 欧元',
+ stops:['jok','horn','stokk','hofn'],
+ path:['hali','jok','hali',W(64.17,-15.75),W(64.23,-15.52),'horn',W(64.30,-15.25),W(64.29,-15.06),'stokk',W(64.29,-15.06),W(64.30,-15.22),'hofn'],
+ tl:[['上午','冰洞团，多数在杰古沙龙冰河湖（Jökulsárlón）集合，全程约2.5–4小时，提前15分钟签到'],['中午','冰洞结束后在杰古沙龙冰河湖（Jökulsárlón）岸边和钻石沙滩（Breiðamerkursandur）拍照，远离海浪'],['15:00','前往赫本（Höfn）（约80 km）；途中可能经过霍纳峡湾收费路段（Hornafjörður），通过后尽快在网上付费'],['15:45–16:30','斯托克斯内斯（Stokksnes）和维斯特拉霍恩山（Vestrahorn）看日落，需在维京咖啡馆（Viking Café）买进入私人道路的票'],['晚上','赫本（Höfn）吃龙虾，并按检查点①决定是否继续东行']]},
+{d:'1/20',w:'周三',t:'东部峡湾（Austfirðir）',sk:'egils',stay:'埃伊尔斯塔济（Egilsstaðir）',km:'约260 km · 4 h',price:'250–380 欧元',
+ stops:['djupi','breid','fask','reyd','egils','vok'],
+ path:['hofn',W(64.30,-15.22),W(64.33,-15.00),W(64.38,-14.80),W(64.43,-14.62),W(64.52,-14.55),W(64.60,-14.42),'djupi',W(64.70,-14.20),W(64.76,-14.06),'breid',W(64.83,-13.88),W(64.89,-13.85),'fask','reyd',W(65.15,-14.30),'egils','vok'],
+ tl:[['09:00','从赫本（Höfn）出发，走1号环岛公路（Hringvegurinn）沿海线；厄克西山口（Öxi）（939号路）冬季关闭，导航要避开它'],['白天','依次经过都皮沃古尔（Djúpivogur）（休息、加油）、布雷达尔斯维克（Breiðdalsvík）、法斯克鲁兹峡湾（Fáskrúðsfjörður）隧道、雷达尔峡湾（Reyðarfjörður），全程约260 km'],['15:30前后','到埃伊尔斯塔济（Egilsstaðir）；只有菲亚达尔山口（Fjarðarheiði）开放、天还亮时才考虑顺路塞济斯菲厄泽（Seyðisfjörður）'],['晚上','沃克温泉（Vök Baths），离镇上约5分钟车程']]},
+{d:'1/21',w:'周四',t:'高原与米湖（Mývatn）',stay:'米湖（Mývatn）· 雷克雅利兹（Reykjahlíð）',km:'约180 km · 2.5 h',price:'300–450 欧元',
+ stops:['modru','hverir','grjot','dimmu','reykja','earth'],
+ path:['egils',W(65.27,-14.70),W(65.25,-15.00),W(65.30,-15.30),W(65.36,-15.60),'modru',W(65.48,-16.15),W(65.58,-16.55),'hverir','earth','grjot','dimmu','reykja'],
+ tl:[['出发前','在埃伊尔斯塔济（Egilsstaðir）加满油：米湖（Mývatn）到斯基厄尔多夫斯塔济（Skjöldólfsstaðir）之间约113 km没有加油站'],['09:30','出发，赶在白天通过默德吕达尔高原（Möðrudalsöræfi），这是1号环岛公路（Hringvegurinn）最容易封的路段之一'],['12:00','惠维尔地热区（Hverir）和纳马山口（Námaskarð）'],['13:00','格尔乔塔加温泉洞（Grjótagjá）（不可下水）、黑暗城堡熔岩区（Dimmuborgir）'],['14:30','入住雷克雅利兹（Reykjahlíð）；晚上大地温泉（Jarðböðin við Mývatn），即原米湖天然温泉（Jarðböðin við Mývatn），晴天就追极光'],['提示','黛提瀑布（Dettifoss）不列入基础行程：862号路冬季常不维护，只有路况网显示可通行时才考虑']]},
+{d:'1/22',w:'周五',t:'众神瀑布（Goðafoss）与阿克雷里（Akureyri）',stay:'阿克雷里（Akureyri）',km:'约110 km · 1.5 h',price:'250–380 欧元',buf:'缓冲日1',
+ stops:['skutu','goda','vadla','akur','?forest'],
+ path:['reykja',W(65.60,-16.96),'skutu',W(65.62,-17.30),'goda',W(65.70,-17.78),'vadla','forest','akur'],
+ tl:[['10:30','斯库图斯塔济假火山口（Skútustaðagígar）'],['11:30','众神瀑布（Goðafoss）'],['13:00','阿克雷里（Akureyri）：教堂、步行街，在Bónus补给'],['途中','瓦兹拉山隧道（Vaðlaheiðargöng）收费单程2,216 ISK（约合 16 欧元），通过前后24小时内在veggjald.is付费'],['晚上','可选森林温泉（Skógarböðin）'],['缓冲','前面若延误一天，这天就改为从埃伊尔斯塔济（Egilsstaðir）直接走到阿克雷里（Akureyri）']]},
+{d:'1/23',w:'周六',t:'西返雷克雅未克（Reykjavík）',stay:'雷克雅未克（Reykjavík）',km:'约390 km · 5 h',price:'300–450 欧元',
+ stops:['oxna','blond','holta','grab','borg','rvk'],
+ path:['akur',W(65.60,-18.30),W(65.52,-18.58),'oxna',W(65.50,-19.15),W(65.553,-19.453),W(65.62,-19.85),'blond',W(65.50,-20.45),W(65.30,-20.85),W(65.15,-21.00),'holta',W(64.85,-21.30),'grab','borg',W(64.40,-21.85),W(64.25,-21.80),'rvk'],
+ tl:[['08:30','出发，全天约390 km、纯驾驶约5小时，要过厄克斯纳达尔山口（Öxnadalsheiði）和霍尔塔沃尔杜山口（Holtavörðuheiði）两个山口'],['途中','在布伦迪欧斯（Blönduós）、博尔加内斯（Borgarnes）休息，格拉布罗克火山口（Grábrók）顺路'],['16:30前后','到雷克雅未克（Reykjavík）'],['备选','山口封闭就留在阿克雷里（Akureyri）等，24日再走']]},
+{d:'1/24',w:'周日',t:'机动日',sk:'rvk',stay:'雷克雅未克（Reykjavík）或凯夫拉维克（Keflavík）',km:'150–400 km',price:'250–400 欧元',buf:'缓冲日2',
+ stops:['brimk','gunnu','bridge','blue','?sky','?kirkju','?arnar','?djupa'],
+ path:['rvk',W(64.03,-22.10),'blue',W(63.84,-22.43),'brimk','gunnu','bridge','kefl'],
+ alt:['rvk',W(64.25,-21.80),W(64.40,-21.85),'borg',W(64.75,-22.35),W(64.80,-23.00),'arnar','djupa',W(64.88,-23.80),W(64.92,-23.55),'kirkju','grund',W(64.95,-22.95),W(64.85,-22.70),W(64.62,-22.15),'borg',W(64.40,-21.85),W(64.25,-21.80),'rvk'],
+ tl:[['方案A','行程正常：雷克雅内斯半岛（Reykjanesskagi）（海浪池（Brimketill）、贡努赫韦尔地热区（Gunnuhver）、大陆桥（Brú milli heimsálfa）），再去天空温泉（Sky Lagoon）或蓝湖（Bláa lónið）（地图实线）'],['方案B','天气好、还想多走：斯奈山半岛（Snæfellsnes）一日游（教会山（Kirkjufell）、阿尔纳斯塔皮（Arnarstapi）、久帕隆黑沙滩（Djúpalónssandur）），往返约400 km，冬季会很累（地图虚线）'],['方案C','补走前面因封路耽误的路段'],['晚上','按航班时间住雷克雅未克（Reykjavík）或凯夫拉维克（Keflavík），整理行李']]},
+{d:'1/25',w:'周一',t:'还车离境',sk:'',stay:'—',km:'约50 km · 0.75 h',price:'',
+ stops:['kef'],
+ path:['rvk',W(64.08,-22.05),W(64.03,-22.30),'kef'],
+ tl:[['起飞前约4小时','离开住处：加满油 → 还车验车 → 乘接驳到航站楼，按起飞前3小时到达规划']]}
+];
+
+const DAYS_B=[
+{d:'1/20',w:'周三',t:'B · 杰古沙龙冰河湖（Jökulsárlón）日出 → 斯卡夫塔山（Skaftafell）',chip:'教堂镇（Kirkjubæjarklaustur）',stay:'教堂镇（Kirkjubæjarklaustur）',km:'',price:'',
+ stops:['jok','fjall','skaft','kirk'],
+ path:rev(['kirk',W(63.80,-17.70),W(63.87,-17.40),W(63.96,-17.12),'skaft',W(63.95,-16.84),W(63.90,-16.70),W(63.95,-16.50),'fjall','jok','hali',W(64.17,-15.75),W(64.23,-15.52),'horn',W(64.30,-15.25),'hofn']),
+ tl:[['全天','杰古沙龙冰河湖（Jökulsárlón）日出、菲亚特冰河湖（Fjallsárlón） → 斯卡夫塔山（Skaftafell）徒步 → 教堂镇（Kirkjubæjarklaustur）']]},
+{d:'1/21',w:'周四',t:'B · 维克（Vík）周边',stay:'维克（Vík）',km:'',price:'',
+ stops:['?fjadr','eldh','?dyrh','?reyn','vik'],
+ path:['kirk','eldh',W(63.58,-18.48),'myrd',W(63.48,-18.80),'vik'],
+ tl:[['全天','维克（Vík）周边补拍；可选从维克（Vík）出发的冰川徒步或冰洞团']]},
+{d:'1/22',w:'周五',t:'B · 回雷克雅未克（Reykjavík）',stay:'雷克雅未克（Reykjavík）',km:'',price:'',
+ stops:['?hvera','rvk'],
+ path:[...rev(ROAD.south),'hvera',W(64.06,-21.45),'rvk'],
+ tl:[['全天','维克（Vík） → 雷克雅未克（Reykjavík），途中可停惠拉盖尔济（Hveragerði）']]},
+{d:'1/23',w:'周六',t:'B · 斯奈山半岛（Snæfellsnes）',stay:'雷克雅未克（Reykjavík）或格伦达菲厄泽（Grundarfjörður）',km:'',price:'',
+ stops:['arnar','djupa','kirkju','grund'],
+ path:DAYS_A[9].alt,
+ tl:[['全天','斯奈山半岛（Snæfellsnes）一日游，或在半岛住一晚']]},
+{d:'1/24',w:'周日',t:'B · 雷克雅内斯半岛（Reykjanesskagi）',sk:'rvk',stay:'雷克雅未克（Reykjavík）或凯夫拉维克（Keflavík）',km:'',price:'',
+ stops:['brimk','gunnu','bridge','blue','?sky'],
+ path:DAYS_A[9].path,
+ tl:[['全天','雷克雅内斯半岛（Reykjanesskagi）加温泉']]}
+];
+
+// static layers
+$('land').setAttribute('d',MAP.land);['c1','c2','c3'].forEach(id=>$(id).setAttribute('d',MAP.land));
+$('b200').setAttribute('d',MAP.b200);$('b1000').setAttribute('d',MAP.b1000);
+$('riv').setAttribute('d',MAP.rivers);$('r1').setAttribute('d',MAP.road1);$('rx').setAttribute('d',MAP.roadx);$('rt3').setAttribute('d',MAP.roadt);$('lakes').setAttribute('d',MAP.lakes);
+$('glac').innerHTML=MAP.glac.map(g=>`<path class="glac" d="${g.d}"/>`).join('');
+const GRAT={lat:[64,65,66],lon:[-24,-22,-20,-18,-16,-14]};
+$('grat').innerHTML=GRAT.lat.map(a=>`<path class="grat" d="M-3000 ${P(a,0)[1]}H4000"/>`).join('')+GRAT.lon.map(o=>`<path class="grat" d="M${P(0,o)[0]} -3000V4000"/>`).join('');
+
+const ALERTS=[['myrd','wind'],['oxi','closed'],['modru','pass'],['oxna','pass'],['holta','pass'],['fjard','pass'],['dett','closed'],['horn','toll'],['vadla','toll'],['kirk','fuel'],['djupi','fuel'],['egils','fuel']];
+const AK={wind:['大风','#d98b00','风'],pass:['易封路段','#d98b00','!'],closed:['冬季关闭','var(--red)','封'],toll:['收费','#6d55c4','费'],fuel:['加油','#2f8653','油']};
+const DAYALERT={5:['oxi','fjard'],6:['dett','egils']};
+const CHECK={hofn:'1',egils:'2',akur:'3'};
+
+let plan='A',sel=-1,vb=[0,0,1000,693],anim=null,manualView=false;
+const svg=$('map'),box=$('mapbox');
+const days=()=>plan==='A'?DAYS_A:DAYS_A.slice(0,5).concat(DAYS_B,[DAYS_A[10]]);
+const rts=()=>plan==='A'?MAP.routes.A:MAP.routes.A.slice(0,5).concat(MAP.routes.B,[MAP.routes.A[10]]);
+const vias=()=>plan==='A'?VIAS.A:VIAS.A.slice(0,5).concat(VIAS.B,[VIAS.A[10]]);
+const SK=d=>d.sk!==undefined?d.sk:(typeof d.path[d.path.length-1]==='string'?d.path[d.path.length-1]:'');
+const pt=key=>P(PL[key][1],PL[key][2]);
+const mapLabel=(key,prefix='',suffix='')=>[prefix+mapNames[key][0]+suffix,mapNames[key][1]];
+const labelCanvas=document.createElement('canvas').getContext('2d');
+const labelWidths=new Map();
+function textWidth(text,size,weight){
+  const font=`${weight} ${size}px "Barlow Condensed","Noto Sans SC",sans-serif`;
+  const key=font+'\n'+text;
+  if(!labelWidths.has(key)){
+    labelCanvas.font=font;
+    labelWidths.set(key,labelCanvas.measureText(text).width);
+  }
+  return labelWidths.get(key);
+}
+const dstr=a=>'M'+a.map(p=>p[0]+' '+p[1]).join('L');
+const dkm=i=>rts()[i].km.at(-1);
+const highPoints=r=>r.azmax===undefined?`约${r.zmax} m`:`实线约 ${r.zmax} m<br>虚线约 ${r.azmax} m`;
+const cancelStay='启用B计划时，取消原计划1/20–1/22东部和北部的住宿。这三晚应预订可免费取消的房源。';
+const stopKm=i=>{const v=vias()[i].via,km=rts()[i].km,va=vias()[i].alt,ka=rts()[i].akm;let last=0;const o={};
+  days()[i].stops.forEach(z=>{const s=z.replace('?','');let j=v.indexOf(s,last);if(j>=0){o[s]=km[j];last=j}else if(va&&va.includes(s)){o[s]=ka[va.indexOf(s)]+'*'}});return o};
+
+function fitBox(b){const cw=box.clientWidth||1000,ch=box.clientHeight||693,ar=cw/ch;let w=b[2]-b[0],h=b[3]-b[1],cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2;if(w/h>ar)h=w/ar;else w=h*ar;return[cx-w/2,cy-h/2,w,h]}
+function targetBox(){
+  if(sel<0)return fitBox([-6,-6,1006,699]);
+  const r=rts()[sel],ps=r.p.concat(r.a||[]);
+  const xs=ps.map(p=>p[0]),ys=ps.map(p=>p[1]);
+  const b=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];
+  const w=Math.max(b[2]-b[0],140),h=Math.max(b[3]-b[1],90),cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2,pad=1.4;
+  return fitBox([cx-w*pad/2,cy-h*pad/2,cx+w*pad/2,cy+h*pad/2]);
+}
+function midpoint(p){let L=0;const seg=[];for(let i=1;i<p.length;i++){const d=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);seg.push(d);L+=d}let t=L/2;for(let i=0;i<seg.length;i++){if(t<=seg[i]){const f=t/seg[i];return[p[i][0]+(p[i+1][0]-p[i][0])*f,p[i][1]+(p[i+1][1]-p[i][1])*f]}t-=seg[i]}return p[0]}
+
+function icon(kind,x,y,s){
+  const r=7*s;
+  if(kind==='stay')return `<path d="M${x-r} ${y-r*.2}L${x} ${y-r*1.15}L${x+r} ${y-r*.2}V${y+r}H${x-r}Z" fill="var(--ink)" stroke="var(--land)" stroke-width="${1.6*s}" stroke-linejoin="round"/>`;
+  const a=AK[kind];if(!a)return '';
+  if(kind==='pass'||kind==='wind'||kind==='closed')return `<path d="M${x} ${y-r*1.15}L${x+r*1.1} ${y+r*.8}L${x-r*1.1} ${y+r*.8}Z" fill="${a[1]}" stroke="var(--land)" stroke-width="${1.4*s}" stroke-linejoin="round"/><text x="${x}" y="${y+r*.55}" font-size="${8*s}" text-anchor="middle" fill="#fff" font-weight="700" font-family="Barlow Condensed">!</text>`;
+  return `<circle cx="${x}" cy="${y}" r="${r*.85}" fill="${a[1]}" stroke="var(--land)" stroke-width="${1.4*s}"/><text x="${x}" y="${y+r*.36}" font-size="${7.5*s}" text-anchor="middle" fill="#fff" font-weight="700">${a[2]}</text>`;
+}
+function diamond(x,y,s,t){const r=8*s;return `<path d="M${x} ${y-r}L${x+r} ${y}L${x} ${y+r}L${x-r} ${y}Z" fill="var(--ink)" stroke="var(--land)" stroke-width="${1.6*s}"/><text x="${x}" y="${y+r*.42}" font-size="${10*s}" text-anchor="middle" fill="var(--land)" font-weight="700" font-family="Barlow Condensed">${t}</text>`}
+
+function render(){
+  svg.setAttribute('viewBox',vb.join(' '));
+  const cw=box.clientWidth||1000,s=vb[2]/cw,D=days(),R=rts(),zoomed=sel>=0,zf=1000/vb[2];
+  if(zf>1.6&&!window.__hi){window.__hi=1;const im=new Image();im.onload=()=>$('relief').setAttribute('href','relief-hi.jpg');im.src='relief-hi.jpg'}
+  box.classList.toggle('zoomed',zf>1.6);
+  // routes
+  let H='';
+  if(zoomed)R.forEach((r,i)=>{if(i!==sel)H+=`<path class="rt" d="${dstr(r.p)}" stroke="var(--red)" stroke-width="1.6" opacity=".35"/>`});
+  const draw=(r,w,dash)=>`<path class="rt" d="${dstr(r)}" stroke="var(--land)" stroke-width="${w+3.5}"/><path class="rt" d="${dstr(r)}" stroke="var(--red)" stroke-width="${w}" ${dash?'stroke-dasharray="7 6"':''}/>`;
+  R.forEach((r,i)=>{if(zoomed&&i!==sel)return;H+=draw(r.p,zoomed?4.6:3.2);if(r.a&&(zoomed||plan==='A'))H+=draw(r.a,zoomed?3.2:2.2,1)});
+  if(plan==='A'||zoomed)H+=`<path class="rt" d="${MAP.oxi}" stroke="var(--red)" stroke-width="2.2" stroke-dasharray="2 4" opacity=".95"/>`;
+  $('routes').innerHTML=H;
+  // marks + labels
+  let M='';const labels=[];
+  if(!zoomed){
+    ALERTS.forEach(([kk,kind])=>{if(plan==='B'&&['modru','oxna','holta','fjard','dett','vadla','egils','djupi','oxi'].includes(kk))return;const[x,y]=pt(kk),o=kind==='fuel'?10*s:0;M+=`<g class="mk" data-k="${kk}">${icon(kind,x+o,y-o,s)}</g>`});
+    const st=new Map();D.forEach((d,i)=>{const kk=SK(d);if(kk&&!st.has(kk))st.set(kk,i)});
+    st.forEach((i,kk)=>{const[x,y]=pt(kk);M+=`<g class="mk" data-k="${kk}">${icon('stay',x,y,s*.85)}</g>`;labels.push([kk,x,y,mapLabel(kk),13,1])});
+    Object.keys(CHECK).forEach(kk=>{if(plan==='B'&&kk!=='hofn')return;const[x,y]=pt(kk);M+=`<g class="mk" data-k="${kk}">${diamond(x-13*s,y-13*s,s*.8,CHECK[kk])}</g>`});
+    const[kx,ky]=pt('kef');M+=`<g class="mk" data-k="kef"><path d="M${kx} ${ky-8*s}L${kx+3*s} ${ky+6*s}L${kx} ${ky+3*s}L${kx-3*s} ${ky+6*s}Z" fill="var(--ink)"/></g>`;labels.push(['kef',kx,ky,mapLabel('kef'),12,1]);
+    if(zf>2.3){const seen=new Set(Object.keys(CHECK).concat(['kef']));D.forEach(d=>{st.forEach((_,kk)=>seen.add(kk));d.stops.forEach(z=>{const kk=z.replace('?','');if(seen.has(kk))return;seen.add(kk);const[x,y]=pt(kk);M+=`<g class="mk stopdot" data-k="${kk}"><circle cx="${x}" cy="${y}" r="${4.2*s}" fill="var(--paper)" stroke="var(--red)" stroke-width="${1.8*s}"/></g>`;labels.push([kk,x,y,mapLabel(kk),11,0])})})}
+    // day stamps
+    R.forEach((r,i)=>{const[x,y]=midpoint(r.p),rr=10.5*s;M+=`<g class="mk" data-day="${i}"><circle cx="${x}" cy="${y}" r="${rr}" fill="var(--red)" stroke="var(--land)" stroke-width="${2*s}"/><circle cx="${x}" cy="${y}" r="${rr*.78}" fill="none" stroke="var(--land)" stroke-width="${.7*s}" opacity=".8"/><text x="${x}" y="${y+4.2*s}" font-size="${12*s}" text-anchor="middle" fill="#fff" font-weight="700" font-family="Barlow Condensed">${i+1}</text></g>`;labels.push(['',x,y,'',0,-1])});
+  }else{
+    const d=D[sel],v=vias()[sel];let n=0;
+    ALERTS.forEach(([kk,kind])=>{const inn=v.via.includes(kk)||(v.alt||[]).includes(kk)||d.stops.some(z=>z.replace('?','')===kk)||(plan==='A'&&(DAYALERT[sel]||[]).includes(kk));if(!inn)return;const[x,y]=pt(kk),o=kind==='fuel'?12*s:0;M+=`<g class="mk" data-k="${kk}">${icon(kind,x+o,y-o,s*1.1)}</g>`;if(!d.stops.some(z=>z.replace('?','')===kk))labels.push([kk,x+o,y-o,mapLabel(kk),11.5,0])});
+    const start=v.via[0];if(typeof start==='string'){const[x,y]=pt(start);M+=`<g class="mk" data-k="${start}"><circle cx="${x}" cy="${y}" r="${6*s}" fill="var(--land)" stroke="var(--ink)" stroke-width="${2.5*s}"/></g>`;labels.push([start,x,y,mapLabel(start,'出发 '),12,2])}
+    if(CHECK[SK(d)]&&(plan==='A'||SK(d)==='hofn')){const[x,y]=pt(SK(d));M+=diamond(x-16*s,y-16*s,s,CHECK[SK(d)])}
+    d.stops.forEach(z=>{const opt=z[0]==='?',kk=opt?z.slice(1):z,[x,y]=pt(kk);
+      if(kk===SK(d)){M+=`<g class="mk" data-k="${kk}">${icon('stay',x,y,s*1.25)}</g>`;labels.push([kk,x,y,mapLabel(kk,'住 '),13,3]);return}
+      n++;const r=10*s;M+=`<g class="mk" data-k="${kk}"><circle cx="${x}" cy="${y}" r="${r}" fill="${opt?'var(--land)':'var(--red)'}" stroke="${opt?'var(--red)':'var(--land)'}" stroke-width="${2*s}" ${opt?`stroke-dasharray="${3*s} ${2*s}"`:''}/><text x="${x}" y="${y+4.4*s}" font-size="${12.5*s}" text-anchor="middle" fill="${opt?'var(--red)':'#fff'}" font-weight="700" font-family="Barlow Condensed">${n}</text></g>`;
+      labels.push([kk,x,y,mapLabel(kk,'',opt?'（可选）':''),12,1]);
+    });
+  }
+  $('marks').innerHTML=M;
+
+  // graticule labels on the frame
+  let G='';const gf=9.5*s;
+  GRAT.lat.forEach(a=>{const y=P(a,0)[1];if(y>vb[1]+gf&&y<vb[1]+vb[3]-gf)G+=`<text class="gr" x="${vb[0]+gf*.5}" y="${y-gf*.35}" font-size="${gf}">${a}°N</text>`});
+  GRAT.lon.forEach(o=>{const x=P(0,o)[0];if(x>vb[0]+gf*3&&x<vb[0]+vb[2]-gf*3)G+=`<text class="gr" x="${x+gf*.3}" y="${vb[1]+vb[3]-gf*.6}" font-size="${gf}">${-o}°W</text>`});
+  $('gratlab').innerHTML=G;
+  // scale bar
+  const pxkm=1/(s*KMU),opts=[5,10,20,25,50,100,200];let km=opts.find(v=>v*pxkm>=70)||200;
+  $('scale').style.left=(cw<600?10:52)+'px';
+  $('scale').innerHTML=`<i style="width:${(km*pxkm).toFixed(0)}px"></i>0　　${km} km`;
+  syncMapControls();
+  paintLabels(labels,s,cw,!zoomed);
+}
+
+function paintLabels(labels,s,cw,overview){
+  if(overview){
+    for(const glacier of MAP.glac){
+      if(glacier.a>1500&&glacierNames[glacier.n]){
+        labels.push(['',glacier.x,glacier.y,glacierNames[glacier.n],glacier.a>20000?12:10,0]);
+      }
+    }
+  }
+  const margin=4*s;
+  const frame=svg.getBoundingClientRect();
+  const intersects=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
+  const placed=labels.filter(l=>l[0]||l[5]<0).map(([,x,y])=>[x-11*s,y-11*s,x+11*s,y+11*s]);
+  for(const node of [box.querySelector('.north'),$('mapControls'),$('mapCredits'),$('scale')]){
+    const r=node.getBoundingClientRect(),pad=4;
+    placed.push([vb[0]+(r.left-frame.left-pad)*s,vb[1]+(r.top-frame.top-pad)*s,
+      vb[0]+(r.right-frame.left+pad)*s,vb[1]+(r.bottom-frame.top+pad)*s]);
+  }
+  const drawn=[],fontScale=cw<520?.88:1;
+  for(const [key,x,y,[zh,local],size,priority] of labels.filter(l=>l[5]>=0).sort((a,b)=>b[5]-a[5])){
+    const px=size*fontScale,localPx=Math.max(8,px*.82);
+    const main=px*s,sub=localPx*s,weight=priority>=2?700:600;
+    const width=(Math.max(textWidth(zh,px,weight),textWidth(local,localPx,500))+7)*s;
+    const height=main+sub+7*s;
+    const distances=key?(priority>=2?[14,22,32,45,60]:[14,22,32,44]):[0,14,24];
+    for(const gap of distances){
+      const g=gap*s;
+      const candidates=gap?[
+        [x+g,y-height/2,'start'],[x-g,y-height/2,'end'],
+        [x,y-g-height,'middle'],[x,y+g,'middle'],
+        [x+g*.8,y-g-height,'start'],[x-g*.8,y+g,'end'],
+        [x-g*.8,y-g-height,'end'],[x+g*.8,y+g,'start']
+      ]:[[x,y-height/2,'middle']];
+      let fit=false;
+      for(const [cx,top,anchor] of candidates){
+        const left=anchor==='start'?cx-3*s:anchor==='end'?cx-width+3*s:cx-width/2;
+        const bounds=[left,top,left+width,top+height];
+        if(left<=vb[0]+margin||top<=vb[1]+margin||bounds[2]>=vb[0]+vb[2]-margin||bounds[3]>=vb[1]+vb[3]-margin||
+            placed.some(p=>intersects(p,bounds)))continue;
+        placed.push(bounds);
+        const cls=key?'lb mk':'gl';
+        const distance=Math.hypot(cx-x,top+height/2-y);
+        if(key&&distance>25*s){
+          const toX=anchor==='start'?cx-3*s:anchor==='end'?cx+3*s:cx;
+          const toY=Math.max(top,Math.min(y,top+height));
+          drawn.push(`<path d="M${x} ${y}L${toX} ${toY}" fill="none" stroke="var(--mute)" opacity=".65" vector-effect="non-scaling-stroke" pointer-events="none"/>`);
+        }
+        drawn.push(`<text class="${cls}" ${key?`data-k="${key}"`:''} x="${cx}" y="${top+main+2*s}" font-size="${main}" text-anchor="${anchor}" stroke-width="${3.6*s}" style="font-weight:${weight}"><tspan>${esc(zh)}</tspan><tspan class="local-name" x="${cx}" dy="${sub+2*s}" font-size="${sub}">${esc(local)}</tspan></text>`);
+        fit=true;
+        break;
+      }
+      if(fit)break;
+    }
+  }
+  $('labels').innerHTML=drawn.join('');
+}
+document.fonts.ready.then(()=>{labelWidths.clear();render()});
+
+function syncMapControls(){
+  const overviewWidth=fitBox([-6,-6,1006,699])[2];
+  $('zoomout').style.display=sel>=0||manualView?'block':'none';
+  $('zoomIn').disabled=vb[2]<=minViewWidth+.01;
+  $('zoomOut').disabled=vb[2]>=overviewWidth-.01;
+}
+function go(){
+  manualView=false;
+  const to=targetBox(),from=vb.slice(),t0=performance.now(),dur=matchMedia('(prefers-reduced-motion:reduce)').matches?0:560;
+  cancelAnimationFrame(anim);
+  const step=t=>{const p=dur?Math.min(1,(t-t0)/dur):1,e=1-(1-p)**3;vb=from.map((v,i)=>v+(to[i]-v)*e);render();if(p<1)anim=requestAnimationFrame(step)};
+  syncMapControls();
+  anim=requestAnimationFrame(step);
+}
+const minViewWidth=130;
+let panFrame=null,drag=null,skipMapClick=false;
+const fingers=new Map();
+function queueMapRender(){
+  manualView=true;
+  syncMapControls();
+  if(panFrame===null)panFrame=requestAnimationFrame(()=>{panFrame=null;render()});
+}
+function placeView(base,factor,origin,target){
+  const max=fitBox([-6,-6,1006,699])[2];
+  const width=Math.min(max,Math.max(minViewWidth,base[2]*factor));
+  const height=base[3]*width/base[2];
+  const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+  const x=base[0]+origin[0]*base[2]-target[0]*width;
+  const y=base[1]+origin[1]*base[3]-target[1]*height;
+  vb=[clamp(x,-width*.85,1000-width*.15),clamp(y,-height*.85,693-height*.15),width,height];
+  queueMapRender();
+}
+function mapPoint(x,y){
+  const frame=svg.getBoundingClientRect();
+  return [(x-frame.left)/frame.width,(y-frame.top)/frame.height];
+}
+function zoomMap(factor,point=[.5,.5]){
+  cancelAnimationFrame(anim);
+  placeView(vb,factor,point,point);
+}
+function shiftMap(dx,dy){
+  cancelAnimationFrame(anim);
+  placeView(vb,1,[.5,.5],[.5+dx,.5+dy]);
+}
+function gesture(){
+  const [a,b]=[...fingers.values()];
+  if(!b)return {point:mapPoint(a[0],a[1]),distance:1};
+  return {point:mapPoint((a[0]+b[0])/2,(a[1]+b[1])/2),distance:Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]))};
+}
+let hintT=setTimeout(()=>hideHint(),6000);
+function hideHint(){const h=$('hint');if(h&&!h.classList.contains('off')){h.classList.add('off');clearTimeout(hintT)}}
+svg.addEventListener('pointerdown',()=>hideHint());
+svg.addEventListener('pointerdown',e=>{
+  if(e.button!==0||fingers.size>=2)return;
+  if(!fingers.size)skipMapClick=false;
+  fingers.set(e.pointerId,[e.clientX,e.clientY]);
+  drag={start:gesture(),base:vb.slice(),moved:fingers.size>1};
+  if(drag.moved){
+    cancelAnimationFrame(anim);
+    skipMapClick=true;
+    for(const id of fingers.keys())svg.setPointerCapture(id);
+    box.classList.add('dragging');
+  }
+});
+svg.addEventListener('pointermove',e=>{
+  if(!drag||!fingers.has(e.pointerId))return;
+  if(e.pointerType==='mouse'&&!(e.buttons&1)){endDrag(e);return}
+  fingers.set(e.pointerId,[e.clientX,e.clientY]);
+  const now=gesture();
+  if(!drag.moved){
+    if(Math.hypot((now.point[0]-drag.start.point[0])*box.clientWidth,(now.point[1]-drag.start.point[1])*box.clientHeight)<5)return;
+    cancelAnimationFrame(anim);
+    drag.base=vb.slice();
+    drag.moved=true;
+    skipMapClick=true;
+    svg.setPointerCapture(e.pointerId);
+    box.classList.add('dragging');
+  }
+  placeView(drag.base,drag.start.distance/now.distance,drag.start.point,now.point);
+});
+function endDrag(e){
+  if(!fingers.delete(e.pointerId))return;
+  if(fingers.size){
+    drag={start:gesture(),base:vb.slice(),moved:true};
+  }else{
+    drag=null;
+    box.classList.remove('dragging');
+  }
+}
+svg.addEventListener('pointerup',endDrag);
+svg.addEventListener('pointercancel',endDrag);
+svg.addEventListener('lostpointercapture',endDrag);
+svg.addEventListener('pointerleave',e=>{if(drag&&!drag.moved)endDrag(e)});
+svg.addEventListener('wheel',e=>{
+  const full=vb[2]>=fitBox([-6,-6,1006,699])[2]-.01;
+  if(e.deltaY>0&&full&&!e.ctrlKey)return; // fully zoomed out: let the page scroll
+  e.preventDefault();
+  const unit=e.deltaMode===1?18:e.deltaMode===2?400:1;
+  const dy=Math.max(-240,Math.min(240,e.deltaY*unit));
+  zoomMap(Math.exp(dy*(e.ctrlKey?.012:.0022)),mapPoint(e.clientX,e.clientY));
+  hideHint();
+},{passive:false});
+svg.addEventListener('dblclick',e=>{e.preventDefault();zoomMap(e.shiftKey?1.8:.55,mapPoint(e.clientX,e.clientY));hideHint()});
+$('zoomIn').onclick=()=>zoomMap(.8);
+$('zoomOut').onclick=()=>zoomMap(1.25);
+svg.addEventListener('keydown',e=>{
+  const direction={ArrowLeft:[.12,0],ArrowRight:[-.12,0],ArrowUp:[0,.12],ArrowDown:[0,-.12]}[e.key];
+  if(direction){e.preventDefault();shiftMap(...direction)}
+  if(e.key==='+'||e.key==='='){e.preventDefault();zoomMap(.8)}
+  if(e.key==='-'){e.preventDefault();zoomMap(1.25)}
+  if(e.key==='Home'){e.preventDefault();select(-1)}
+});
+const short=d=>(d.chip||d.stay).split(/[（或、]/)[0];
+function drawStrip(){
+  const D=days();
+  $('days').innerHTML=`<button type="button" class="all" data-i="-1" aria-pressed="${sel<0}"><b>全程</b><span>总览</span></button>`+
+    D.map((d,i)=>`<button type="button" class="${d.buf?'buf':''}" style="--k:${Math.max(60,dkm(i))}" data-i="${i}" aria-pressed="${sel===i}" aria-label="${d.d} ${esc(d.t)}"><b>D${i+1}</b><span class="dt">${d.d}</span><span>${esc(short(d))}</span></button>`).join('');
+}
+function daylight(d){
+  const a=7,b=21,pc=h=>((h-a)/(b-a)*100).toFixed(1);
+  const ticks=d.tl.map(([t])=>{const m=t.match(/^(\d{1,2}):(\d{2})/);return m?(+m[1]+m[2]/60):null}).filter(v=>v!==null&&v>=a&&v<=b);
+  return `<p class="lab">白昼（雷市参考，北部更短）与当天时间点</p><div class="day"><div class="lt" style="left:${pc(11)}%;right:${(100-pc(16+20/60))}%"></div>${ticks.map(h=>`<div class="tk" style="left:${pc(h)}%"></div>`).join('')}</div><div class="dayax num"><span>07:00</span><span>11:00 日出</span><span>16:20 日落</span><span>21:00</span></div>`;
+}
+function profileSVG(i){
+  const r=rts()[i];if(!r.ez||!r.ez.length)return '';
+  const z=r.ez,L=r.km[r.km.length-1],W=360,H=118,l=30,rt=8,t=14,bt=20,iw=W-l-rt,ih=H-t-bt;
+  const top=Math.max(200,Math.ceil((r.zmax+60)/100)*100);
+  const X=k=>l+k/Math.max(L,1)*iw,Y=v=>t+ih-v/top*ih;
+  const pts=z.map((v,k)=>`${X(Math.min(k,L)).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+  const area=`M${X(0)},${Y(0)} L${pts} L${X(Math.min(z.length-1,L)).toFixed(1)},${Y(0)} Z`;
+  const tun=(r.tun||[]).map(([a,b])=>`<rect x="${X(a).toFixed(1)}" y="${t}" width="${Math.max(2,X(b)-X(a)).toFixed(1)}" height="${ih}" fill="var(--chip)"/><text x="${((X(a)+X(b))/2).toFixed(1)}" y="${t+9}" font-size="8.5" text-anchor="middle" fill="var(--mute)">隧道</text>`).join('');
+  const skm=stopKm(i),D=days()[i];let n=0;
+  const mk=D.stops.map(zk=>{const opt=zk[0]==='?',kk=opt?zk.slice(1):zk,v=skm[kk];if(v===undefined||String(v).includes('*'))return '';const stay=kk===SK(D);if(!stay)n++;const x=X(+v);
+    return `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${t}" y2="${t+ih}" stroke="var(--red)" stroke-width=".7" stroke-dasharray="2 2" opacity=".7"/>`+(stay?`<rect x="${(x-5).toFixed(1)}" y="${t+ih-11}" width="10" height="10" rx="1.5" fill="var(--ink)"/>`:`<circle cx="${x.toFixed(1)}" cy="${t+ih-6}" r="5.5" fill="${opt?'var(--paper)':'var(--red)'}" stroke="var(--red)"/><text x="${x.toFixed(1)}" y="${t+ih-3.2}" font-size="7.5" text-anchor="middle" fill="${opt?'var(--red)':'#fff'}" font-weight="700">${n}</text>`)}).join('');
+  const step=L>300?100:L>120?50:L>40?20:10;let xt='';for(let k=0;k<=L;k+=step)xt+=`<text x="${X(k).toFixed(1)}" y="${H-6}" font-size="9" text-anchor="middle" fill="var(--mute)">${k}</text>`;
+  const yt=[0,top/2,top].map(v=>`<line x1="${l}" x2="${W-rt}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)" stroke-width=".6"/><text x="${l-4}" y="${(Y(v)+3).toFixed(1)}" font-size="9" text-anchor="end" fill="var(--mute)">${v}</text>`).join('');
+  const mx=X(r.zmax_km),my=Y(r.zmax);
+  return `<p class="lab">海拔剖面${r.azmax===undefined?'':' · 实线路线'}（米，横轴为图上公里）· 最高约 <b class="num" style="color:var(--ink);font-size:14px">${r.zmax} m</b></p>
+  ${r.azmax===undefined?'':`<p class="lab">虚线往返约 ${r.akm.at(-1)} km，最高约 ${r.azmax} m</p>`}
+  <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="当天海拔剖面，最高约${r.zmax}米" style="display:block;font-family:'Barlow Condensed',sans-serif">${yt}${tun}<path d="${area}" fill="color-mix(in srgb,var(--red) 14%,transparent)"/><polyline points="${pts}" fill="none" stroke="var(--red)" stroke-width="1.4" stroke-linejoin="round"/>${mk}<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="2.6" fill="var(--ink)"/><text x="${Math.min(W-rt-2,Math.max(l+16,mx)).toFixed(1)}" y="${(my-5).toFixed(1)}" font-size="9.5" text-anchor="middle" fill="var(--ink)" font-weight="600">${r.zmax} m</text>${xt}</svg>`;
+}
+function drawCard(){
+  const c=$('card'),D=days();
+  if(sel<0){
+    c.innerHTML=plan==='A'
+      ?`<div class="leghead"><div class="dno">∞<small>全程</small></div><div><div class="date">1月15日—25日 · 10晚</div><h3>逆时针环岛</h3></div></div>
+        <dl class="facts"><div><dt>全程</dt><dd>1,900–2,200 km</dd></div><div><dt>最长两天</dt><dd class="t">1/20 约260 km<br>1/23 约390 km</dd></div><div><dt>缓冲日</dt><dd class="t">1/22<br>1/24</dd></div></dl>
+        <div class="pad"><p class="lab">路线</p><p style="margin:0;font-size:15px">黄金圈（Gullni hringurinn） → 南岸（Suðurströnd） → 杰古沙龙冰河湖（Jökulsárlón） → 东部峡湾（Austfirðir） → 米湖（Mývatn） → 阿克雷里（Akureyri） → 雷克雅未克（Reykjavík）</p></div>
+        <div class="pad" style="padding-top:0"><ul class="tl">
+        <li><span>决策点</span><span>1/19晚在赫本（Höfn）：东部或北部路况不好，就改走南岸（Suðurströnd）原路返回，切到「B计划」看路线</span></li>
+        <li><span>白昼</span><span>1月中旬雷克雅未克（Reykjavík）约11:00日出、16:20日落，北部更短；主要观景放在10:00–16:30，山口白天通过</span></li>
+        <li><span>最高点</span><span>1/21 默德吕达尔高原（Möðrudalsöræfi）一带，路面海拔约${MAP.routes.A[6].zmax} m（高程数据估算）；1/23 厄克斯纳达尔山口（Öxnadalsheiði）约${MAP.routes.A[8].zmax} m</span></li>
+        <li><span>月相</span><span>1/15上弦月，1/22满月；追极光主要看前几晚和晴天</span></li>
+        <li><span>车</span><span>7座自动挡四驱车（4x4，四个轮子都有动力），第三排放倒当行李舱，15日取、25日还</span></li></ul></div>
+        <div class="navs"><button type="button" class="nav" data-step="1">从第1天开始 →</button></div>`
+      :`<div class="leghead"><div class="dno">B<small>备选</small></div><div><div class="date">1/15–1/19不变，1/20起折返</div><h3>从赫本（Höfn）沿南岸（Suðurströnd）返回</h3></div></div>
+        <div class="pad"><ul class="tl">${DAYS_B.map(d=>`<li><span>${d.d}</span><span>${esc(d.tl[0][1])}<br><span class="tag" style="margin:0">住 ${esc(d.stay)}</span></span></li>`).join('')}</ul>
+        <p class="note">${cancelStay}</p></div>
+        <div class="navs"><button type="button" class="nav" data-go="5">看B计划第一天 →</button></div>`;
+    return;
+  }
+  const d=D[sel],v=vias()[sel],skm=stopKm(sel),parts=(d.km||'').split(' · ');
+  const chk=(d.d==='1/19')?'检查点①':(plan==='A'&&d.d==='1/20')?'检查点②':(plan==='A'&&d.d==='1/22')?'检查点③':'';
+  const al=ALERTS.filter(([kk])=>v.via.includes(kk)||(v.alt||[]).includes(kk)||(plan==='A'&&(DAYALERT[sel]||[]).includes(kk)));
+  let n=0;const start=v.via[0];
+  const wp=[`<li><span class="km num z">0</span><span class="ic st">◦</span><span>出发 · ${esc(PL[start][0])}</span></li>`].concat(d.stops.map(z=>{const opt=z[0]==='?',kk=opt?z.slice(1):z,stay=kk===SK(d),km=skm[kk];
+    const ic=stay?'<span class="ic s">住</span>':`<span class="ic ${opt?'o':''}">${++n}</span>`;
+    const ph=PH[kk];return `<li><span class="km num">${km===undefined?'—':esc(km)}</span>${ic}<span>${ph?`<img class="th" src="photos/${kk}.jpg" alt="" width="64" height="48" loading="lazy" decoding="async">`:''}${esc(PL[kk][0])}${opt?'<span class="tag">可删</span>':''}${PL[kk][3]?`<small>${esc(PL[kk][3])}</small>`:''}</span></li>`})).join('');
+  c.innerHTML=`<div class="leghead"><div class="dno">D${sel+1}<small>${d.w}</small></div><div><div class="date">${d.d} ${d.w}${d.buf?` · ${d.buf}`:''}${chk?`<span class="tag r">${chk}</span>`:''}</div><h3>${esc(d.t.replace(/^B · /,''))}</h3></div></div>
+    <dl class="facts"><div><dt>${d.km?'计划里程':'图上里程'}</dt><dd>${esc(parts[0]||`约 ${dkm(sel)} km`)}</dd></div><div><dt>纯驾驶</dt><dd>${esc(parts[1]||'—')}</dd></div><div><dt>住宿</dt><dd class="t">${esc(d.stay)}${d.price?`<br><span class="num" style="color:var(--mute)">${esc(d.price)}/晚</span>`:''}</dd></div></dl>
+    ${plan==='B'&&sel>=5&&sel<=7?`<p class="note pad">${cancelStay}</p>`:''}
+    <div class="pad">${daylight(d)}</div>
+    <div class="pad" style="padding-top:2px">${profileSVG(sel)}</div>
+    <div class="pad" style="padding-top:2px"><p class="lab">路点 · 图上累计公里${v.alt?'（*为虚线方案B）':''}</p><ul class="wps">${wp}</ul></div>
+    <div class="pad" style="padding-top:2px"><p class="lab">时间安排</p><ul class="tl">${d.tl.map(([a,b])=>`<li><span>${esc(a)}</span><span>${esc(b)}</span></li>`).join('')}</ul></div>
+    ${al.length?`<div class="pad" style="padding-top:2px"><p class="lab">当天留意</p><div class="chips">${al.map(([kk,kind])=>`<span class="chip"><i style="background:${AK[kind][1]}">${AK[kind][2]}</i>${esc(PL[kk][0])}</span>`).join('')}</div></div>`:''}
+    <div class="navs"><button type="button" class="nav" data-step="-1">← 前一天</button><button type="button" class="nav" data-step="1" ${sel===D.length-1?'disabled':''}>后一天 →</button></div>`;
+}
+function drawTable(){
+  const RA=['凯夫拉维克国际机场（Keflavíkurflugvöllur）取车 → 采购 → 辛格维利尔（Þingvellir）（时间允许时）→ 塞尔福斯（Selfoss）','盖锡尔间歇泉区（Geysir） → 黄金瀑布（Gullfoss） → 秘密温泉（Gamla laugin）或凯里德火山口（Kerið）（可选）→ 海拉（Hella）','塞里雅兰瀑布（Seljalandsfoss） → 斯科加瀑布（Skógafoss） → 索尔黑马冰川（Sólheimajökull） → 迪霍拉里海岬（Dyrhólaey） → 雷尼斯黑沙滩（Reynisfjara） → 维克（Vík）','埃尔德熔岩原（Eldhraun） → 羽毛峡谷（Fjaðrárgljúfur） → 斯卡夫塔山（Skaftafell） → 菲亚特冰河湖（Fjallsárlón） → 杰古沙龙冰河湖（Jökulsárlón）附近','冰洞团 → 杰古沙龙冰河湖（Jökulsárlón）与钻石沙滩（Breiðamerkursandur） → 赫本（Höfn） → 斯托克斯内斯（Stokksnes）日落','1号环岛公路（Hringvegurinn）沿海：都皮沃古尔（Djúpivogur） → 布雷达尔斯维克（Breiðdalsvík） → 法斯克鲁兹峡湾（Fáskrúðsfjörður） → 埃伊尔斯塔济（Egilsstaðir）；晚上沃克温泉（Vök Baths）','默德吕达尔高原（Möðrudalsöræfi）（白天通过）→ 米湖（Mývatn）惠维尔地热区（Hverir）、格尔乔塔加温泉洞（Grjótagjá）、黑暗城堡熔岩区（Dimmuborgir）；晚上大地温泉（Jarðböðin við Mývatn）','斯库图斯塔济假火山口（Skútustaðagígar） → 众神瀑布（Goðafoss） → 阿克雷里（Akureyri）；晚上森林温泉（Skógarböðin）（可选）','阿克雷里（Akureyri） → 厄克斯纳达尔山口（Öxnadalsheiði） → 布伦迪欧斯（Blönduós） → 霍尔塔沃尔杜山口（Holtavörðuheiði） → 博尔加内斯（Borgarnes） → 雷克雅未克（Reykjavík）','机动日：雷克雅内斯半岛（Reykjanesskagi）加温泉，或天气好去斯奈山半岛（Snæfellsnes），或补走延误路段','加油 → 还车 → 凯夫拉维克国际机场（Keflavíkurflugvöllur）起飞'];
+  const D=days();
+  $('tbl').tBodies[0].innerHTML=D.map((d,i)=>`<tr data-i="${i}"><td class="n">D${i+1} · ${d.d} ${d.w}</td><td>${esc(i<5||plan==='A'||i===10?RA[i]:d.tl[0][1])}</td><td class="n">${esc(d.km||`图上约 ${dkm(i)} km · —`)}</td><td class="n">${highPoints(rts()[i])}</td><td>${esc(d.stay)}</td><td class="n">${esc(d.price||'—')}</td></tr>`).join('');
+}
+
+function select(i){
+  const active=document.activeElement;
+  const fromStrip=active.closest('#days button');
+  const fromNav=active.closest('#card .nav');
+  sel=i;
+  galDay=-2;
+  drawStrip();
+  drawCard();
+  go();
+  hideInfo();
+  drawGal();
+  if(fromStrip||fromNav){
+    const next=fromNav?.dataset.step&&$('card').querySelector(`.nav[data-step="${fromNav.dataset.step}"]:not(:disabled)`);
+    (next||$('days').querySelector(`[data-i="${sel}"]`))?.focus({preventScroll:true});
+  }
+  const current=days()[sel];
+  $('dayStatus').textContent=current?`${plan} 计划，第 ${sel+1} 天，${current.d} ${current.t}`:`${plan} 计划，全程`;
+  try{localStorage.setItem('ice-rb',plan+i)}catch(e){}
+  const h=plan==='B'?(sel<0?'plan-b':'b'+(sel+1)):(sel<0?'all':'d'+(sel+1));
+  if(location.hash.slice(1)!==h&&!(h==='all'&&!location.hash)){try{location.replace('#'+h)}catch(e){}}
+}
+function fromHash(){const m=/^#(?:(d|b)(\d{1,2})|(plan-b)|(all))$/.exec(location.hash);if(!m)return false;
+  if(m[3]){plan='B';sel=-1}else if(m[4]){plan='A';sel=-1}else{plan=m[1]==='b'?'B':'A';sel=Math.max(-1,Math.min(+m[2]-1,days().length-1))}return true}
+window.addEventListener('hashchange',()=>{const p0=plan,s0=sel;if(!fromHash()||(p0===plan&&s0===sel))return;$('pA').setAttribute('aria-pressed',plan==='A');$('pB').setAttribute('aria-pressed',plan==='B');drawTable();select(sel)});
+function setPlan(p){
+  plan=p;
+  $('pA').setAttribute('aria-pressed',p==='A');
+  $('pB').setAttribute('aria-pressed',p==='B');
+  if(sel>=days().length)sel=-1;
+  drawTable();
+  select(sel);
+}
+$('pA').onclick=()=>setPlan('A');$('pB').onclick=()=>setPlan('B');
+$('days').onclick=e=>{const b=e.target.closest('button');if(b)select(+b.dataset.i)};
+$('card').onclick=e=>{const b=e.target.closest('.nav');if(!b||b.disabled)return;if(b.dataset.go)select(+b.dataset.go);else select(Math.max(-1,sel+ +b.dataset.step))};
+$('tbl').onclick=e=>{const r=e.target.closest('tr[data-i]');if(r){select(+r.dataset.i);$('mapbox').scrollIntoView({behavior:'smooth',block:'center'})}};
+$('zoomout').onclick=()=>{
+  select(-1);
+  $('days').querySelector('[data-i="-1"]').focus({preventScroll:true});
+};
+$('fs').onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else{const p=box.requestFullscreen&&box.requestFullscreen();if(p&&p.catch)p.catch(()=>$('fs').remove())}}catch(e){$('fs').remove()}};
+document.addEventListener('fullscreenchange',()=>{$('fs').textContent=document.fullscreenElement?'退出全屏':'⤢ 全屏';vb=targetBox();render()});
+const hideInfo=()=>$('info').style.display='none';$('infoX').onclick=hideInfo;
+svg.addEventListener('click',e=>{if(skipMapClick){skipMapClick=false;return}const g=e.target.closest('.mk');if(!g)return;if(g.dataset.day!==undefined){select(+g.dataset.day);return}const p=PL[g.dataset.k];if(!p)return;const ph=PH[g.dataset.k];$('infoT').innerHTML=`${ph?`<img src="photos/${g.dataset.k}.jpg" alt="${esc(p[0])}" ${photoSize(g.dataset.k)} decoding="async">`:''}<b>${esc(p[0])}</b>${esc(p[3]||'')}${ph?`<span class="credit">${credit(ph)}</span>`:''}`;$('info').style.display='block'});
+document.addEventListener('keydown',e=>{
+  if(!e.target.closest('#days button,#card .nav'))return;
+  if(e.key==='ArrowRight'&&sel<days().length-1){e.preventDefault();select(sel+1)}
+  if(e.key==='ArrowLeft'&&sel>-1){e.preventDefault();select(sel-1)}
+});
+new ResizeObserver(()=>{
+  if(manualView){
+    const center=vb[1]+vb[3]/2;
+    vb[3]=vb[2]*box.clientHeight/box.clientWidth;
+    vb[1]=center-vb[3]/2;
+  }else vb=targetBox();
+  render();
+}).observe(box);
+
+const sw=(inner,w=18)=>`<svg width="${w}" height="16" viewBox="0 0 ${w} 16" aria-hidden="true">${inner}</svg>`;
+$('legend').innerHTML=[
+ sw('<path d="M1 8H17" stroke="var(--red)" stroke-width="3.5" stroke-linecap="round"/>')+'行程路线',
+ sw('<path d="M1 8H17" stroke="var(--road)" stroke-width="1.6"/>')+'1号环岛公路（Hringvegurinn）',
+ sw('<path d="M2 7L8 2L14 7V14H2Z" fill="var(--ink)"/>',16)+'住宿',
+ sw('<path d="M8 1L15 8L8 15L1 8Z" fill="var(--ink)"/>',16)+'检查点',
+ sw('<circle cx="8" cy="8" r="7" fill="var(--red)"/><text x="8" y="11.5" font-size="10" text-anchor="middle" fill="#fff" font-family="Barlow Condensed" font-weight="700">3</text>',16)+'停留点（虚线圈可删）',
+ sw('<path d="M8 1L15 14H1Z" fill="#d98b00"/>',16)+'易封山口/大风',
+ sw('<path d="M1 8H17" stroke="var(--red)" stroke-width="2" stroke-dasharray="2 3"/>')+'冬季关闭',
+ sw('<circle cx="8" cy="8" r="7" fill="#2f8653"/>',16)+'务必加油',
+ sw('<circle cx="8" cy="8" r="7" fill="#6d55c4"/>',16)+'收费',
+ sw('<rect x="1" y="2" width="16" height="12" fill="var(--glac)" stroke="var(--glacE)"/>')+'冰川'
+].map(t=>`<span>${t}</span>`).join('');
+
+$('tips').innerHTML=[
+ ['#2f8653','油','1/18在教堂镇（Kirkjubæjarklaustur）加满（往东加油站很少）；1/20在都皮沃古尔（Djúpivogur）加油；1/21出发前在埃伊尔斯塔济（Egilsstaðir）加满，前方约113 km无加油站。'],
+ ['var(--red)','封','厄克西山口（Öxi）（939号路）冬季关闭，导航避开；黛提瀑布（Dettifoss）的862号路冬季常不维护，只在路况网显示可通行时考虑。'],
+ ['#d98b00','!','最易封：东部峡湾（Austfirðir）、默德吕达尔高原（Möðrudalsöræfi）；1/23的厄克斯纳达尔山口（Öxnadalsheiði）、霍尔塔沃尔杜山口（Holtavörðuheiði）两个山口；山口与高原只在白天通过。'],
+ ['#d98b00','风','风速超过20 m/s要很谨慎；维克（Vík）到赫本（Höfn）的沙漠路段风速超过25 m/s不要上路。大风天开车门双手扶住。'],
+ ['#6d55c4','费','瓦兹拉山隧道（Vaðlaheiðargöng）单程2,216 ISK（约合 16 欧元）（veggjald.is，通过前后24小时内付）；霍纳峡湾（Hornafjörður）单程1,500 ISK（约合 11 欧元）（spolur.is尽快付）。'],
+ ['var(--ink)','查','每天出发前和中午各查一次：road.is路况、vedur.is天气风速与极光云量、safetravel.is警报；手机装112 Iceland App。']
+].map(([c,t,s])=>`<li><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="${c}"/><text x="15" y="20" font-size="13" text-anchor="middle" fill="var(--paper)" font-weight="700" font-family="Noto Sans SC,sans-serif">${t}</text></svg><span>${esc(s)}</span></li>`).join('');
+
+const ORDER=['thing','geysir','gullfoss','kerid','selja','skoga','solh','dyrh','reyn','eldh','fjadr','skaft','fjall','jok','diamond','stokk','hverir','grjot','dimmu','goda','akur','kirkju','arnar','djupa','gunnu'];
+let galDay=-2;
+function drawGal(){
+  const D=days(),cur=galDay===-2?sel:galDay;
+  const stops=D.map(d=>{
+    const keys=new Set(d.stops.map(z=>z.replace(/^\?/u,'')));
+    if(d.d==='1/19')keys.add('diamond');
+    return keys;
+  });
+  const photoKeys=ORDER.filter(kk=>PH[kk]);
+  const ds=stops.flatMap((keys,i)=>i===cur||photoKeys.some(kk=>keys.has(kk))?[i]:[]);
+  $('galf').innerHTML=`<button type="button" data-g="-1" aria-pressed="${cur<0}">全部</button>`+ds.map(i=>`<button type="button" data-g="${i}" aria-pressed="${cur===i}">D${i+1} ${D[i].d}</button>`).join('');
+  const show=photoKeys.flatMap(kk=>{
+    const i=cur<0?stops.findIndex(keys=>keys.has(kk)):cur;
+    return i>=0&&stops[i].has(kk)?[{kk,i}]:[];
+  });
+  $('gal').innerHTML=show.map(({kk,i})=>{
+    const p=PH[kk],opt=D[i].stops.includes('?'+kk);
+    return `<figure class="ph"><button type="button" data-day="${i}" aria-label="在地图上看第${i+1}天"><img src="photos/${kk}.jpg" alt="${esc(PL[kk][0])}" ${photoSize(kk)} loading="lazy" decoding="async"></button><figcaption><b><span class="photo-name">${esc(PL[kk][0])}${opt?'<em class="tag">可选</em>':''}</span><span class="photo-day">D${i+1} · ${D[i].d}</span></b>${PL[kk][3]?`<span style="color:var(--mute);font-size:13px">${esc(PL[kk][3])}</span>`:''}<small>${credit(p)}</small></figcaption></figure>`;
+  }).join('')||'<p class="note empty">当天暂无景点照片。</p>';
+}
+$('galf').onclick=e=>{
+  const b=e.target.closest('button');
+  if(!b)return;
+  galDay=+b.dataset.g;
+  drawGal();
+  $('galf').querySelector(`[data-g="${galDay}"]`)?.focus({preventScroll:true});
+};
+$('gal').onclick=e=>{
+  const b=e.target.closest('button[data-day]');
+  if(!b)return;
+  select(+b.dataset.day);
+  $('days').querySelector(`[data-i="${sel}"]`)?.focus({preventScroll:true});
+  $('mapbox').scrollIntoView({behavior:'smooth',block:'center'});
+};
+let saved='';try{saved=localStorage.getItem('ice-rb')||''}catch(e){}
+if(!fromHash()&&saved){plan=saved[0]==='B'?'B':'A';const n=parseInt(saved.slice(1),10);sel=isNaN(n)?-1:Math.max(-1,Math.min(n,days().length-1))}
+$('pA').setAttribute('aria-pressed',plan==='A');$('pB').setAttribute('aria-pressed',plan==='B');
+drawStrip();drawCard();drawTable();drawGal();vb=targetBox();syncMapControls();render();
+}
+</script>
+</body>
+</html>
