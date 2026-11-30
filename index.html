@@ -34,6 +34,7 @@ h2{font-size:24px;line-height:1.25;margin-bottom:14px}
 .stats b{display:block;font:700 26px/1.1 "Barlow Condensed",sans-serif}
 .stats span{color:var(--mute);font-size:13px}
 .main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;align-items:start}
+@media(min-width:1001px){.main.stick>div:first-child{position:sticky;top:12px}}
 .sheet{background:var(--paper);border:1px solid var(--line);border-radius:6px;box-shadow:0 1px 0 var(--line),0 14px 30px -18px rgba(10,30,40,.35)}
 .mapsheet{padding:10px}
 .mapbox{position:relative;background:var(--sea);overflow:hidden;aspect-ratio:1000/693;border:1px solid var(--line)}
@@ -239,6 +240,47 @@ tbody tr[data-i]{cursor:pointer}tbody tr[data-i]:hover{background:var(--chip)}
 .aur{margin:6px 0;font-size:14px}.aur b.g{color:#1f7a3a}.aur b.o{color:#b36b00}
 .wxl{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
 .wxl a{font-size:12.5px;padding:5px 10px;border:1px solid var(--line);border-radius:14px;color:var(--ink);text-decoration:none}
+/* ledger */
+.led-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:14px;align-items:start}
+@media(max-width:900px){.led-grid{grid-template-columns:minmax(0,1fr)}}
+.led-f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.led-f label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+.led-f .full{grid-column:1/-1}
+.led input:not([type=checkbox]),.led select,.led textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;min-height:42px;padding:6px 10px;width:100%}
+.led textarea{min-height:72px;font-size:13px}
+.led input:focus,.led select:focus,.led textarea:focus{outline:2px solid color-mix(in srgb,var(--red) 55%,transparent);outline-offset:1px}
+.led-amt{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px}
+.led-amt .seg{padding:3px}.led-amt .seg button{min-height:36px;font-size:14px}
+.led-who{display:flex;flex-wrap:wrap;gap:6px}
+.led-who label{flex-direction:row;align-items:center;gap:6px;min-height:38px;padding:0 12px 0 8px;border:1px solid var(--line);border-radius:19px;color:var(--ink);font-size:14px;cursor:pointer}
+.led-who input{width:18px;height:18px;margin:0;accent-color:var(--red)}
+.led-who label:has(input:checked){background:color-mix(in srgb,var(--red) 10%,transparent);border-color:color-mix(in srgb,var(--red) 45%,transparent)}
+.led-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.led-btns button,.led-act button{min-height:42px;padding:0 16px;border-radius:21px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.led-btns button.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.led-act{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.led-tot{display:flex;flex-wrap:wrap;gap:6px 26px;margin-bottom:6px}
+.led-tot div{border-left:2px solid var(--red);padding-left:10px}
+.led-tot b{display:block;font:700 26px/1.1 "Barlow Condensed",sans-serif}
+.led-tot span{color:var(--mute);font-size:13px}
+.led td.n,.led th.n{text-align:right}
+.led .pos{color:light-dark(#2f8653,#6fcf97)}.led .neg{color:var(--red)}
+.led-pay{list-style:none;margin:8px 0 0;padding:0}
+.led-pay li{padding:8px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}
+.led-bar{height:6px;border-radius:3px;background:var(--chip);overflow:hidden;margin-top:4px}
+.led-bar i{display:block;height:100%;background:var(--red)}
+.led-rowbtn{all:unset;cursor:pointer;color:var(--mute);font-size:13px;padding:4px 6px;border-radius:4px}
+.led-rowbtn:hover,.led-rowbtn:focus-visible{background:var(--chip);color:var(--ink)}
+.led-rowbtn.del.armed{color:#fff;background:var(--red)}
+.led tr.edit td{background:color-mix(in srgb,var(--red) 7%,transparent)}
+.led details{margin-top:12px}.led summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:32px}
+.led-mem{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:8px}
+.led-grid2{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:14px;align-items:start;margin-top:14px}
+@media(max-width:900px){.led-grid2{grid-template-columns:minmax(0,1fr)}}
+.led-msg{font-size:13px;color:var(--mute);margin:8px 0 0;min-height:1.2em}
+.led-in{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:60;width:min(520px,calc(100vw - 24px));background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:8px;box-shadow:0 10px 30px -10px rgba(0,0,0,.45);padding:14px 16px}
+.led-in p{margin:0 0 10px}
+.led-empty{color:var(--mute);font-size:14px;padding:14px 4px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -255,6 +297,7 @@ tbody tr[data-i]{cursor:pointer}tbody tr[data-i]:hover{background:var(--chip)}
       <a href="https://umferdin.is/en" target="_blank" rel="noopener"><b>路况</b><span>umferdin.is</span></a>
       <a href="https://en.vedur.is" target="_blank" rel="noopener"><b>天气·风·极光</b><span>vedur.is</span></a>
       <a href="https://safetravel.is" target="_blank" rel="noopener"><b>预警</b><span>safetravel.is</span></a>
+      <a href="#ledger"><b>记账</b><span>谁该给谁多少</span></a>
     </nav>
     <div class="stats">
       <div><b>1,900–2,200 km</b><span>全程，视1/24安排</span></div>
@@ -367,6 +410,59 @@ tbody tr[data-i]{cursor:pointer}tbody tr[data-i]:hover{background:var(--chip)}
 </div></section>
 
 
+
+<section class="band led" style="padding-top:0" id="ledger"><div class="wrap">
+  <h2>公共记账</h2>
+  <p class="note" style="margin:0 0 10px">记录只存在这台手机的浏览器里，不会上传到 GitHub。大家都可以记：点「发给队友」把链接发到群里，对方打开就会把两边的记录合并，同一笔不会重复。金额按右边的汇率折成欧元结算。</p>
+  <div class="led-grid">
+    <div class="sheet pad2">
+      <h3 id="ledFormT">记一笔</h3>
+      <form class="led-f" id="ledForm" autocomplete="off">
+        <label>日期<input type="date" id="ledD" required></label>
+        <label>类别<select id="ledK"></select></label>
+        <label class="full">项目<input type="text" id="ledT" maxlength="60" placeholder="如：Bónus 超市、Vík 加油" required></label>
+        <label class="full">金额
+          <span class="led-amt"><input type="number" id="ledA" inputmode="decimal" min="0" step="any" required placeholder="0">
+          <span class="seg" role="group" aria-label="币种"><button type="button" data-cur="ISK" aria-pressed="true">ISK</button><button type="button" data-cur="EUR" aria-pressed="false">EUR</button></span></span></label>
+        <label class="full">谁付的<select id="ledP"></select></label>
+        <div class="full"><span style="font-size:13px;color:var(--mute)">谁分摊（默认5人平摊）</span><div class="led-who" id="ledS"></div></div>
+      </form>
+      <div class="led-btns"><button type="submit" form="ledForm" class="pri" id="ledSave">记一笔</button><button type="button" id="ledCancel" hidden>取消修改</button></div>
+      <p class="led-msg" id="ledMsg" role="status"></p>
+      <details>
+        <summary>成员名字和汇率</summary>
+        <div class="led-mem" id="ledMem"></div>
+        <label style="display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px">1 欧元 =<input type="number" id="ledR" inputmode="decimal" min="1" step="any" style="width:110px">ISK</label>
+      </details>
+    </div>
+    <div class="sheet pad2">
+      <h3>结算</h3>
+      <div class="led-tot" id="ledTot"></div>
+      <table id="ledBal"><thead><tr><th scope="col">成员</th><th scope="col" class="n">已付 €</th><th scope="col" class="n">应摊 €</th><th scope="col" class="n">差额 €</th></tr></thead><tbody></tbody></table>
+      <h3 style="font-size:16px;margin-top:14px">最后怎么转账</h3>
+      <ul class="led-pay" id="ledPay"></ul>
+      <div class="led-act">
+        <button type="button" id="ledShare">发给队友</button>
+        <button type="button" id="ledCsv">导出表格</button>
+      </div>
+      <details id="ledImpBox">
+        <summary>手动导入队友的记录</summary>
+        <textarea id="ledImp" placeholder="粘贴队友发来的链接"></textarea>
+        <div class="led-btns" style="margin-top:8px"><button type="button" id="ledImpGo">合并</button></div>
+      </details>
+    </div>
+  </div>
+  <div class="led-grid2">
+    <div class="sheet" style="padding:4px 8px">
+      <table class="stack" id="ledTbl"><thead><tr><th scope="col">日期</th><th scope="col">项目</th><th scope="col" class="n">金额</th><th scope="col">付款</th><th scope="col">分摊</th><th scope="col" class="n">折合 €</th><th scope="col"><span class="sr-only">操作</span></th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="sheet pad2">
+      <h3>分类预算</h3>
+      <table id="ledCat"><thead><tr><th scope="col">类别</th><th scope="col" class="n">实际 €</th><th scope="col" class="n">预算 €</th></tr></thead><tbody></tbody></table>
+      <p class="note">预算是出发前估的整组10天花费，只作参考。</p>
+    </div>
+  </div>
+</div></section>
 
 <section class="band" style="padding-top:0" id="prep"><div class="wrap">
   <h2>出发前清单</h2>
@@ -1255,11 +1351,125 @@ $('camBtn').setAttribute('aria-pressed',camsOn);
 $('camBtn').onclick=()=>{camsOn=!camsOn;try{localStorage.setItem('ice-cams',camsOn?'1':'0')}catch(e){}$('camBtn').setAttribute('aria-pressed',camsOn);if(!camsOn)hideInfo();render()};
 $('camTbl').onclick=e=>{const r=e.target.closest('tr[data-c]');if(!r)return;const c=CAMS.find(z=>z.k===r.dataset.c);if(!c)return;if(!camsOn){camsOn=true;$('camBtn').setAttribute('aria-pressed',true)}if(c.day>=0&&!(plan==='B'&&c.day>=5&&c.day<=9))select(c.day);else render();showCam(c.k);$('mapbox').scrollIntoView({behavior:'smooth',block:'center'})};
 drawStrip();drawCard();drawTable();drawCams();drawGal();drawChecks();drawToday();drawDock();vb=targetBox();syncMapControls();render();
+// keep the map in view beside a long day card, when the map and day strip fit the window
+const stick=()=>{const m=document.querySelector('.main'),s=document.querySelector('.mapsheet');if(m&&s)m.classList.toggle('stick',s.offsetHeight+24<=innerHeight)};
+stick();addEventListener('resize',stick);
 if(/github\.io$/.test(location.hostname)&&'serviceWorker' in navigator){
   try{const l=document.createElement('link');l.rel='manifest';l.href='manifest.json';document.head.appendChild(l);
     navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }else{const o=$('offlineTip');if(o)o.textContent='离线使用请打开 GitHub 上的网页版本，在手机浏览器里完整打开一次后「添加到主屏幕」。'}
 
+}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='ice-ledger',N=5,ALL=(1<<N)-1;
+const CATS=[['租车',1900],['油费',355],['路费停车',165],['住宿',3460],['餐饮超市',1150],['门票活动',370],['其他',0]];
+const DEFM=Array.from({length:N},(_,i)=>'成员'+(i+1)),DEFR=143;
+let S={m:DEFM.slice(),r:DEFR,e:[]};
+try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&Array.isArray(o.e))S={m:(o.m||DEFM).slice(0,N),r:+o.r||DEFR,e:o.e}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){msg('浏览器不让保存，关掉无痕模式再试')}};
+const live=()=>S.e.filter(e=>!e.x);
+const eur=e=>e.c==='EUR'?e.a:e.a/S.r;
+const who=s=>{const a=[];for(let i=0;i<N;i++)if(s>>i&1)a.push(i);return a.length?a:[0,1,2,3,4]};
+const f2=n=>(Math.round(n*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const f0=n=>Math.round(n).toLocaleString('en-US');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const md=s=>{const[,m,d]=s.split('-');return `${+m}/${+d}`};
+let cur='ISK',editId=null,msgT;
+function msg(t){$('ledMsg').textContent=t;clearTimeout(msgT);msgT=setTimeout(()=>$('ledMsg').textContent='',6000)}
+
+function setCur(c){cur=c;document.querySelectorAll('#ledForm [data-cur]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cur===c))}
+function drawForm(){
+  $('ledK').innerHTML=CATS.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join('');
+  const p=$('ledP').value;$('ledP').innerHTML=S.m.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('');if(p)$('ledP').value=p;
+  const was=[...document.querySelectorAll('#ledS input')].map(x=>x.checked);
+  $('ledS').innerHTML=S.m.map((n,i)=>`<label><input type="checkbox" value="${i}" ${was.length?(was[i]?'checked':''):'checked'}>${esc(n)}</label>`).join('');
+  $('ledMem').innerHTML=S.m.map((n,i)=>`<input type="text" maxlength="12" data-mi="${i}" value="${esc(n)}" aria-label="成员${i+1}的名字">`).join('');
+  $('ledR').value=S.r;
+}
+function resetForm(){editId=null;$('ledForm').reset();$('ledK').value='4';$('ledD').value=today();setCur('ISK');
+  document.querySelectorAll('#ledS input').forEach(x=>x.checked=true);$('ledSave').textContent='记一笔';$('ledCancel').hidden=true;$('ledFormT').textContent='记一笔';draw()}
+function loadForm(e){editId=e.id;$('ledD').value=e.d;$('ledT').value=e.t;$('ledA').value=e.a;setCur(e.c);$('ledP').value=e.p;$('ledK').value=e.k;
+  document.querySelectorAll('#ledS input').forEach((x,i)=>x.checked=!!(e.s>>i&1));
+  $('ledSave').textContent='保存修改';$('ledCancel').hidden=false;$('ledFormT').textContent='修改这一笔';draw();$('ledFormT').scrollIntoView({behavior:'smooth',block:'center'})}
+
+function balances(){const paid=Array(N).fill(0),owe=Array(N).fill(0);
+  for(const e of live()){const v=eur(e),w=who(e.s);paid[e.p]+=v;for(const i of w)owe[i]+=v/w.length}
+  return{paid,owe,bal:paid.map((p,i)=>p-owe[i])}}
+function transfers(bal){const cr=[],db=[];bal.forEach((b,i)=>{if(b>0.005)cr.push([i,b]);else if(b<-0.005)db.push([i,-b])});
+  cr.sort((a,b)=>b[1]-a[1]);db.sort((a,b)=>b[1]-a[1]);const out=[];let i=0,j=0;
+  while(i<db.length&&j<cr.length){const x=Math.min(db[i][1],cr[j][1]);if(x>0.005)out.push([db[i][0],cr[j][0],x]);db[i][1]-=x;cr[j][1]-=x;if(db[i][1]<0.005)i++;if(cr[j][1]<0.005)j++}
+  return out}
+function draw(){
+  const L=live().sort((a,b)=>b.d.localeCompare(a.d)||b.u-a.u);
+  const{paid,owe,bal}=balances(),tot=paid.reduce((a,b)=>a+b,0);
+  $('ledTot').innerHTML=`<div><b>€${f2(tot)}</b><span>总支出 · ${L.length}笔</span></div><div><b>€${f2(tot/N)}</b><span>人均</span></div><div><b>${f0(tot*S.r)}</b><span>折合 ISK</span></div>`;
+  $('ledBal').tBodies[0].innerHTML=S.m.map((n,i)=>`<tr><td>${esc(n)}</td><td class="n">${f2(paid[i])}</td><td class="n">${f2(owe[i])}</td><td class="n ${bal[i]>0.005?'pos':bal[i]<-0.005?'neg':''}">${bal[i]>0.005?'+':''}${f2(bal[i])}</td></tr>`).join('');
+  const T=transfers(bal);
+  $('ledPay').innerHTML=T.length?T.map(([a,b,x])=>`<li><span>${esc(S.m[a])} → ${esc(S.m[b])}</span><b class="num" style="font-size:17px">€${f2(x)}<small style="color:var(--mute);font-weight:400"> · ${f0(x*S.r)} ISK</small></b></li>`).join(''):`<li><span style="color:var(--mute)">${L.length?'已经两清':'还没有记录'}</span></li>`;
+  $('ledTbl').tBodies[0].innerHTML=L.length?L.map(e=>{const w=who(e.s);return `<tr data-id="${e.id}"${e.id===editId?' class="edit"':''}><td class="n">${md(e.d)}</td><td>${esc(e.t)}<br><small style="color:var(--mute)">${CATS[e.k]?.[0]||''}</small></td><td class="n">${e.c==='EUR'?'€'+f2(e.a):f0(e.a)+' ISK'}</td><td>${esc(S.m[e.p]||'')}</td><td>${w.length===N?'5人':w.map(i=>esc(S.m[i])).join('、')}</td><td class="n">${f2(eur(e))}</td><td style="white-space:nowrap"><button type="button" class="led-rowbtn" data-ed="${e.id}">改</button><button type="button" class="led-rowbtn del" data-del="${e.id}">删</button></td></tr>`}).join(''):'<tr><td colspan="7" class="led-empty">还没有记录。第一笔多半是租车或第一趟超市。</td></tr>';
+  const ct=CATS.map(()=>0);for(const e of L)ct[e.k]=(ct[e.k]||0)+eur(e);
+  $('ledCat').tBodies[0].innerHTML=CATS.map(([n,b],i)=>`<tr><td>${n}${b?`<div class="led-bar"><i style="width:${Math.min(100,ct[i]/b*100).toFixed(1)}%${ct[i]>b?';background:var(--red)':';background:var(--mute)'}"></i></div>`:''}</td><td class="n ${b&&ct[i]>b?'neg':''}">${f2(ct[i])}</td><td class="n">${b?f0(b):'—'}</td></tr>`).join('')+`<tr><td><b>合计</b></td><td class="n"><b>${f2(ct.reduce((a,b)=>a+b,0))}</b></td><td class="n"><b>${f0(CATS.reduce((a,c)=>a+c[1],0))}</b></td></tr>`;
+}
+
+$('ledForm').addEventListener('submit',ev=>{ev.preventDefault();
+  const a=parseFloat(String($('ledA').value).replace(',','.'));if(!(a>0)){msg('金额要大于0');return}
+  let s=0;document.querySelectorAll('#ledS input').forEach((x,i)=>{if(x.checked)s|=1<<i});if(!s){msg('至少勾一个分摊的人');return}
+  const e={id:editId||uid(),d:$('ledD').value||today(),t:$('ledT').value.trim()||'未命名',a:Math.round(a*100)/100,c:cur,p:+$('ledP').value,k:+$('ledK').value,s,u:Date.now()};
+  const i=S.e.findIndex(z=>z.id===e.id);if(i>=0)S.e[i]=e;else S.e.push(e);save();
+  msg(editId?'已保存修改':`已记：${e.t} ${e.c==='EUR'?'€'+f2(e.a):f0(e.a)+' ISK'}`);resetForm()});
+$('ledForm').addEventListener('click',ev=>{const b=ev.target.closest('[data-cur]');if(b)setCur(b.dataset.cur)});
+$('ledCancel').onclick=resetForm;
+$('ledTbl').addEventListener('click',ev=>{
+  const ed=ev.target.closest('[data-ed]');if(ed){const e=S.e.find(z=>z.id===ed.dataset.ed);if(e)loadForm(e);return}
+  const del=ev.target.closest('[data-del]');if(!del)return;
+  if(!del.classList.contains('armed')){document.querySelectorAll('.led-rowbtn.armed').forEach(b=>{b.classList.remove('armed');b.textContent='删'});del.classList.add('armed');del.textContent='确认删除';return}
+  const e=S.e.find(z=>z.id===del.dataset.del);if(e){e.x=1;e.u=Date.now();save();if(editId===e.id)resetForm();else draw();msg('已删除：'+e.t)}});
+$('ledMem').addEventListener('change',ev=>{const x=ev.target.closest('[data-mi]');if(!x)return;S.m[+x.dataset.mi]=x.value.trim()||DEFM[+x.dataset.mi];S.mu=Date.now();save();drawForm();draw()});
+$('ledR').addEventListener('change',()=>{const r=parseFloat($('ledR').value);if(r>0){S.r=r;S.ru=Date.now();save();draw()}else $('ledR').value=S.r});
+
+// sharing: ?led=<code>  code = '1'+base64url(deflate-raw(json)) or '0'+base64url(utf8 json)
+const b64u=b=>{let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const unb64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');const t=atob(s+'==='.slice((s.length+3)%4));return Uint8Array.from(t,c=>c.charCodeAt(0))};
+const pipe=async(u8,T)=>new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(T)).arrayBuffer());
+async function encode(o){const u8=new TextEncoder().encode(JSON.stringify(o));
+  if(typeof CompressionStream==='function'){try{return '1'+b64u(await pipe(u8,new CompressionStream('deflate-raw')))}catch(e){}}
+  return '0'+b64u(u8)}
+async function decode(code){const u8=unb64u(code.slice(1));
+  const raw=code[0]==='1'?await pipe(u8,new DecompressionStream('deflate-raw')):u8;return JSON.parse(new TextDecoder().decode(raw))}
+const codeOf=t=>{t=String(t||'').trim();const m=/[?&#]led=([A-Za-z0-9_-]+)/.exec(t);return m?m[1]:(/^[01][A-Za-z0-9_-]+$/.test(t)?t:'')};
+function merge(o){let add=0,upd=0;
+  for(const r of (o.e||[])){if(!r||!r.id)continue;const i=S.e.findIndex(z=>z.id===r.id);
+    if(i<0){S.e.push(r);if(!r.x)add++}else if((r.u||0)>(S.e[i].u||0)){S.e[i]=r;upd++}}
+  if(Array.isArray(o.m)&&(o.mu||0)>(S.mu||0)){S.m=o.m.slice(0,N);S.mu=o.mu}
+  if(+o.r>0&&(o.ru||0)>(S.ru||0)){S.r=+o.r;S.ru=o.ru}
+  save();drawForm();draw();return[add,upd]}
+async function incoming(code,fromLink){let o;try{o=await decode(code)}catch(e){msg('这个链接打不开，可能复制得不完整');return}
+  const n=(o.e||[]).filter(r=>!r.x&&!S.e.some(z=>z.id===r.id)).length;
+  if(!fromLink){const[a,u]=merge(o);msg(`合并好了：新增${a}笔，更新${u}笔`);return}
+  const box=document.createElement('div');box.className='led-in';box.setAttribute('role','dialog');box.setAttribute('aria-label','合并队友的记账');
+  box.innerHTML=`<p><b>收到队友的记账</b><br><span style="font-size:14px;color:var(--mute)">共${(o.e||[]).filter(r=>!r.x).length}笔，其中${n}笔你这里还没有。合并后两边的记录都保留，同一笔不会重复。</span></p><div class="led-btns" style="margin:0"><button type="button" class="pri" data-ok>合并</button><button type="button" data-no>先不要</button></div>`;
+  document.body.appendChild(box);
+  box.querySelector('[data-ok]').onclick=()=>{const[a,u]=merge(o);box.remove();$('ledger').scrollIntoView({behavior:'smooth'});msg(`合并好了：新增${a}笔，更新${u}笔`)};
+  box.querySelector('[data-no]').onclick=()=>box.remove()}
+$('ledShare').onclick=async()=>{
+  const url=location.origin+location.pathname+'?led='+await encode(S);
+  const text=`冰岛记账：${live().length}笔，打开链接就能合并到你的路书里`;
+  if(navigator.share){try{await navigator.share({title:'冰岛记账',text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(url);msg('链接已复制，发到群里就行')}catch(e){$('ledImpBox').open=true;$('ledImp').value=url;$('ledImp').select();msg('复制失败，请手动复制下面的链接')}};
+$('ledImpGo').onclick=()=>{const c=codeOf($('ledImp').value);if(!c){msg('没认出链接，请粘贴完整的链接');return}incoming(c,false);$('ledImp').value=''};
+$('ledCsv').onclick=()=>{const q=v=>`"${String(v).replace(/"/g,'""')}"`;
+  const rows=[['日期','项目','类别','金额','币种','付款人',...S.m.map(n=>'分摊-'+n),'折合欧元']].concat(live().sort((a,b)=>a.d.localeCompare(b.d)).map(e=>[e.d,e.t,CATS[e.k]?.[0]||'',e.a,e.c,S.m[e.p]||'',...S.m.map((_,i)=>who(e.s).includes(i)?1:0),(Math.round(eur(e)*100)/100)]));
+  const blob=new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='冰岛记账.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+
+drawForm();$('ledK').value='4';$('ledD').value=today();draw();
+const c0=codeOf(location.search);
+if(c0){try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}incoming(c0,true)}
 }
 </script>
 </body>
