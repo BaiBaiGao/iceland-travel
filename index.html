@@ -287,6 +287,13 @@ tbody tr[data-i]{cursor:pointer}tbody tr[data-i]:hover{background:var(--chip)}
 .led-grid2{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:14px;align-items:start;margin-top:14px}
 @media(max-width:900px){.led-grid2{grid-template-columns:minmax(0,1fr)}}
 .led-msg{font-size:13px;color:var(--mute);margin:8px 0 0;min-height:1.2em}
+.led-sync{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:0 0 12px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);font-size:14px}
+.led-sync i{width:10px;height:10px;border-radius:50%;background:var(--mute);flex:none}
+.led-sync[data-s=ok] i{background:#1d8a4e}.led-sync[data-s=wait] i{background:#d19a1f}.led-sync[data-s=err] i{background:var(--red)}
+.led-sync button{min-height:34px;padding:0 14px;border-radius:17px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;margin-left:auto}
+.led-gh{display:grid;gap:10px;margin-top:10px}
+.led-gh label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+.led-gh p{font-size:13px;color:var(--mute);margin:0}
 .led-in{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:60;width:min(520px,calc(100vw - 24px));background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:8px;box-shadow:0 10px 30px -10px rgba(0,0,0,.45);padding:14px 16px}
 .led-in p{margin:0 0 10px}
 .led-empty{color:var(--mute);font-size:14px;padding:14px 4px}
@@ -612,7 +619,8 @@ kbd{font:600 11px/1 "Barlow Condensed",system-ui,sans-serif;padding:2px 5px;bord
 
       <section class="tab" id="t-tools" role="tabpanel" aria-labelledby="tb-tools" hidden>
         <div class="blk led" id="ledger"><h2>公共记账</h2>
-          <p class="note" style="margin:0 0 10px">记录只存在这台手机的浏览器里，不会上传到 GitHub。大家都可以记：点「发给队友」把链接发到群里，对方打开就会把两边的记录合并，同一笔不会重复。金额按「成员名字和汇率」里的汇率折成欧元结算。</p>
+          <p class="note" style="margin:0 0 10px">每人在自己手机上记。连上 GitHub 后，记的每一笔都会自动存到共用的账本里，打开路书时自动拉取大家的记录，不用再互传链接。没信号时先存在手机里，联网后自动上传。金额按「成员名字和汇率」里的汇率折成欧元结算。</p>
+          <div class="led-sync" id="ghBar" data-s="off" role="status"><i aria-hidden="true"></i><span id="ghStat">还没连 GitHub：记录只在这台手机上</span><button type="button" id="ghNow">同步</button></div>
   <div class="led-grid">
     <div class="sheet pad2">
       <h3 id="ledFormT">记一笔</h3>
@@ -632,6 +640,15 @@ kbd{font:600 11px/1 "Barlow Condensed",system-ui,sans-serif;padding:2px 5px;bord
         <summary>成员名字和汇率</summary>
         <div class="led-mem" id="ledMem"></div>
         <label style="display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px">1 欧元 =<input type="number" id="ledR" inputmode="decimal" min="1" step="any" style="width:110px">ISK</label>
+      </details>
+      <details id="ghBox">
+        <summary>连接 GitHub 共用账本</summary>
+        <div class="led-gh">
+          <label>我是谁<select id="ghMe"></select></label>
+          <label>账本令牌<input type="password" id="ghTok" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label>
+          <div class="led-btns" style="margin:0"><button type="button" class="pri" id="ghSave">保存并同步</button><button type="button" id="ghOff">断开</button></div>
+          <p>令牌向张维要，只存在这台手机的浏览器里，「发给队友」的链接里不会带上它。添加到主屏幕的路书和浏览器里的路书要各连一次。记事本不会上传。</p>
+        </div>
       </details>
     </div>
     <div class="sheet pad2">
@@ -2150,12 +2167,13 @@ function msg(t){$('ledMsg').textContent=t;clearTimeout(msgT);msgT=setTimeout(()=
 
 function setCur(c){cur=c;document.querySelectorAll('#ledForm [data-cur]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cur===c))}
 function drawForm(){
-  $('ledK').innerHTML=CATS.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join('');
+  const k0=$('ledK').value; $('ledK').innerHTML=CATS.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join('');if(k0)$('ledK').value=k0;
   const p=$('ledP').value;$('ledP').innerHTML=S.m.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('');if(p)$('ledP').value=p;
   const was=[...document.querySelectorAll('#ledS input')].map(x=>x.checked);
   $('ledS').innerHTML=S.m.map((n,i)=>`<label><input type="checkbox" value="${i}" ${was.length?(was[i]?'checked':''):'checked'}>${esc(n)}</label>`).join('');
   $('ledMem').innerHTML=S.m.map((n,i)=>`<input type="text" maxlength="12" data-mi="${i}" value="${esc(n)}" aria-label="成员${i+1}的名字">`).join('');
   $('ledR').value=S.r;
+  if(window.ghForm)ghForm();
 }
 function resetForm(){editId=null;$('ledForm').reset();$('ledK').value='4';$('ledD').value=today();setCur('ISK');
   document.querySelectorAll('#ledS input').forEach(x=>x.checked=true);$('ledSave').textContent='记一笔';$('ledCancel').hidden=true;$('ledFormT').textContent='记一笔';draw()}
@@ -2186,7 +2204,7 @@ $('ledForm').addEventListener('submit',ev=>{ev.preventDefault();
   const a=parseFloat(String($('ledA').value).replace(',','.'));if(!(a>0)){msg('金额要大于0');return}
   let s=0;document.querySelectorAll('#ledS input').forEach((x,i)=>{if(x.checked)s|=1<<i});if(!s){msg('至少勾一个分摊的人');return}
   const e={id:editId||uid(),d:$('ledD').value||today(),t:$('ledT').value.trim()||'未命名',a:Math.round(a*100)/100,c:cur,p:+$('ledP').value,k:+$('ledK').value,s,u:Date.now()};
-  const i=S.e.findIndex(z=>z.id===e.id);if(i>=0)S.e[i]=e;else S.e.push(e);save();
+  const i=S.e.findIndex(z=>z.id===e.id);if(i>=0)S.e[i]=e;else S.e.push(e);save();touched();
   msg(editId?'已保存修改':`已记：${e.t} ${e.c==='EUR'?'€'+f2(e.a):f0(e.a)+' ISK'}`);resetForm()});
 $('ledForm').addEventListener('click',ev=>{const b=ev.target.closest('[data-cur]');if(b)setCur(b.dataset.cur)});
 $('ledCancel').onclick=resetForm;
@@ -2194,9 +2212,9 @@ $('ledTbl').addEventListener('click',ev=>{
   const ed=ev.target.closest('[data-ed]');if(ed){const e=S.e.find(z=>z.id===ed.dataset.ed);if(e)loadForm(e);return}
   const del=ev.target.closest('[data-del]');if(!del)return;
   if(!del.classList.contains('armed')){document.querySelectorAll('.led-rowbtn.armed').forEach(b=>{b.classList.remove('armed');b.textContent='删'});del.classList.add('armed');del.textContent='确认删除';return}
-  const e=S.e.find(z=>z.id===del.dataset.del);if(e){e.x=1;e.u=Date.now();save();if(editId===e.id)resetForm();else draw();msg('已删除：'+e.t)}});
-$('ledMem').addEventListener('change',ev=>{const x=ev.target.closest('[data-mi]');if(!x)return;S.m[+x.dataset.mi]=x.value.trim()||DEFM[+x.dataset.mi];S.mu=Date.now();save();drawForm();draw()});
-$('ledR').addEventListener('change',()=>{const r=parseFloat($('ledR').value);if(r>0){S.r=r;S.ru=Date.now();save();draw()}else $('ledR').value=S.r});
+  const e=S.e.find(z=>z.id===del.dataset.del);if(e){e.x=1;e.u=Date.now();save();touched();if(editId===e.id)resetForm();else draw();msg('已删除：'+e.t)}});
+$('ledMem').addEventListener('change',ev=>{const x=ev.target.closest('[data-mi]');if(!x)return;S.m[+x.dataset.mi]=x.value.trim()||DEFM[+x.dataset.mi];S.mu=Date.now();save();touched();drawForm();draw()});
+$('ledR').addEventListener('change',()=>{const r=parseFloat($('ledR').value);if(r>0){S.r=r;S.ru=Date.now();save();touched();draw()}else $('ledR').value=S.r});
 
 // sharing: ?led=<code>  code = '1'+base64url(deflate-raw(json)) or '0'+base64url(utf8 json)
 const b64u=b=>{let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
@@ -2208,12 +2226,14 @@ async function encode(o){const u8=new TextEncoder().encode(JSON.stringify(o));
 async function decode(code){const u8=unb64u(code.slice(1));
   const raw=code[0]==='1'?await pipe(u8,new DecompressionStream('deflate-raw')):u8;return JSON.parse(new TextDecoder().decode(raw))}
 const codeOf=t=>{t=String(t||'').trim();const m=/[?&#]led=([A-Za-z0-9_-]+)/.exec(t);return m?m[1]:(/^[01][A-Za-z0-9_-]+$/.test(t)?t:'')};
-function merge(o){let add=0,upd=0;
+function mergeLed(o){let add=0,upd=0,cfg=0;
   for(const r of (o.e||[])){if(!r||!r.id)continue;const i=S.e.findIndex(z=>z.id===r.id);
     if(i<0){S.e.push(r);if(!r.x)add++}else if((r.u||0)>(S.e[i].u||0)){S.e[i]=r;upd++}}
-  if(Array.isArray(o.m)&&(o.mu||0)>(S.mu||0)){S.m=o.m.slice(0,N);S.mu=o.mu}
-  if(+o.r>0&&(o.ru||0)>(S.ru||0)){S.r=+o.r;S.ru=o.ru}
-  save();drawForm();draw();const[na,nu]=Array.isArray(o.n)?nMerge(o.n):[0,0];return[add,upd,na,nu]}
+  if(Array.isArray(o.m)&&(o.mu||0)>(S.mu||0)){S.m=o.m.slice(0,N);S.mu=o.mu;cfg++}
+  if(+o.r>0&&(o.ru||0)>(S.ru||0)){S.r=+o.r;S.ru=o.ru;cfg++}
+  return[add,upd,cfg]}
+function merge(o){const[add,upd]=mergeLed(o);
+  save();touched();drawForm();draw();const[na,nu]=Array.isArray(o.n)?nMerge(o.n):[0,0];return[add,upd,na,nu]}
 async function incoming(code,fromLink){let o;try{o=await decode(code)}catch(e){msg('这个链接打不开，可能复制得不完整');return}
   const n=(o.e||[]).filter(r=>!r.x&&!S.e.some(z=>z.id===r.id)).length,nn=(o.n||[]).filter(r=>!r.x&&!NS.some(z=>z.id===r.id)).length;
   const done=([a,u,na,nu])=>`合并好了：账目新增${a}笔、更新${u}笔；记事新增${na}条、更新${nu}条`;
@@ -2268,6 +2288,80 @@ function nMerge(arr){let add=0,upd=0;for(const r of (arr||[])){if(!r||!r.id)cont
 window.ICENOTES={fill};
 nReset();nDraw();
 drawForm();$('ledK').value='4';$('ledD').value=today();draw();
+
+// GitHub sync: one private repo, one file per member (m0.json … m4.json).
+// Each phone uploads its whole ledger to its own file after a local change and
+// merges everyone's files on load, so no file is ever written by two people.
+const GH_API='https://api.github.com/repos/baibaigao/iceland-ledger/contents/',GKEY='ice-gh';
+let G={t:'',me:-1,dirty:false,at:0,seen:{}};
+try{Object.assign(G,JSON.parse(localStorage.getItem(GKEY)||'{}'))}catch(e){}
+if(!G.seen)G.seen={};
+const gsave=()=>{try{localStorage.setItem(GKEY,JSON.stringify(G))}catch(e){}};
+const ghH=()=>({Authorization:'Bearer '+G.t,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'});
+const toB64=str=>{const u8=new TextEncoder().encode(str);let b='';for(let i=0;i<u8.length;i+=0x8000)b+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(b)};
+const fromB64=b=>new TextDecoder().decode(Uint8Array.from(atob(String(b).replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const hhmm=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+let syncing=false,again=false,pushT,lastErr='';
+function gstat(t,st){const b=$('ghBar');if(!b)return;
+  if(!t){
+    if(!G.t){st='off';t='还没连 GitHub：记录只在这台手机上'}
+    else if(lastErr){st='err';t='同步失败：'+lastErr}
+    else if(G.dirty&&!(G.me>=0)){st='wait';t='在「连接 GitHub 共用账本」里选一下「我是谁」才能上传'}
+    else if(G.dirty){st='wait';t=navigator.onLine?'有改动等待上传…':'没网，记录先存在手机里，联网后自动上传'}
+    else{st='ok';t='已和 GitHub 同步'+(G.at?' · '+hhmm(G.at):'')}}
+  b.dataset.s=st||'wait';$('ghStat').textContent=t;$('ghNow').hidden=!G.t}
+window.ghForm=()=>{const sel=$('ghMe');if(!sel)return;sel.innerHTML='<option value="-1">选一下</option>'+S.m.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('');sel.value=String(G.me>=0?G.me:-1)};
+function touched(){G.dirty=true;gsave();gstat();clearTimeout(pushT);pushT=setTimeout(()=>sync(),1500)}
+async function ghFetch(path,opt){const r=await fetch(GH_API+path,{cache:'no-store',...opt,headers:{...ghH(),...(opt&&opt.headers||{})}});
+  if(r.status===401)throw new Error('令牌不对或已过期，请向张维要新的');
+  if(r.status===403||r.status===429){const rem=r.headers.get('x-ratelimit-remaining');throw new Error(rem==='0'?'GitHub 访问次数用完了，过一会儿再试':'令牌没有这个账本的写入权限')}
+  return r}
+async function sync(){
+  if(!G.t){gstat();return}
+  if(syncing){again=true;return}
+  if(!navigator.onLine){gstat();return}
+  syncing=true;gstat('正在同步…','wait');
+  try{
+    const lr=await ghFetch('?ref=main&t='+Date.now());
+    if(lr.status===404)throw new Error('找不到账本仓库 iceland-ledger，或令牌没有它的权限');
+    if(!lr.ok)throw new Error('GitHub 返回 '+lr.status);
+    const files=(await lr.json()).filter(f=>/^m\d\.json$/.test(f.name));
+    const mine=G.me>=0?`m${G.me}.json`:'';
+    let got=[0,0,0],mySha=null,myText=null;
+    for(const f of files){
+      if(f.name===mine)mySha=f.sha;
+      if(G.seen[f.name]===f.sha&&f.name!==mine)continue;
+      if(f.name===mine&&G.seen[f.name]===f.sha&&!G.dirty)continue;
+      const r=await ghFetch(f.name+'?ref=main&t='+Date.now());if(!r.ok)throw new Error('读不到 '+f.name);
+      const j=await r.json(),text=fromB64(j.content);
+      if(f.name===mine)myText=text;
+      let o;try{o=JSON.parse(text)}catch(e){continue}
+      const g=mergeLed(o);got=got.map((v,i)=>v+g[i]);G.seen[f.name]=j.sha}
+    if(got.some(Boolean)){save();drawForm();draw();if(got[0]||got[1])msg(`从 GitHub 拉到新增${got[0]}笔、更新${got[1]}笔`)}
+    if(G.dirty&&G.me>=0){
+      const body=JSON.stringify({v:1,by:S.m[G.me],m:S.m,mu:S.mu||0,r:S.r,ru:S.ru||0,e:S.e});
+      if(body!==myText){
+        const pr=await ghFetch(mine,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:`${S.m[G.me]} 记账（共${live().length}笔）`,content:toB64(body),...(mySha?{sha:mySha}:{}),branch:'main'})});
+        if(pr.status===409||pr.status===422){again=true;throw new Error('别人刚好也在传，马上重试')}
+        if(pr.status===404)throw new Error('找不到账本仓库 iceland-ledger，或令牌没有它的权限');
+        if(!pr.ok)throw new Error('上传失败（'+pr.status+'）');
+        const pj=await pr.json();G.seen[mine]=pj.content&&pj.content.sha}
+      G.dirty=false}
+    G.at=Date.now();lastErr=''}
+  catch(e){lastErr=(e&&e.message)||'网络不稳定，稍后自动重试';if(/Failed to fetch|NetworkError|Load failed/i.test(lastErr))lastErr='网络不稳定，稍后自动重试'}
+  finally{syncing=false;gsave();gstat();if(again){again=false;setTimeout(()=>sync(),1200)}}}
+$('ghSave').onclick=()=>{const t=$('ghTok').value.trim(),me=+$('ghMe').value;
+  if(t)G.t=t;if(!G.t){msg('先粘贴令牌');return}
+  if(!(me>=0)){msg('先选「我是谁」');return}
+  if(me!==G.me){G.me=me;G.seen={}}
+  G.dirty=G.dirty||live().length>0;lastErr='';gsave();$('ghTok').value='';$('ghTok').placeholder='已保存（要换令牌就重新粘贴）';$('ghBox').open=false;sync()};
+$('ghOff').onclick=()=>{G={t:'',me:G.me,dirty:false,at:0,seen:{}};lastErr='';gsave();$('ghTok').placeholder='github_pat_…';gstat();msg('已断开 GitHub，记录还留在这台手机上')};
+$('ghNow').onclick=()=>{G.seen={};sync()};
+addEventListener('online',()=>sync());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-(G.at||0)>20000)sync()});
+setInterval(()=>{if(document.visibilityState==='visible'&&!syncing)sync()},120000);
+if(G.t)$('ghTok').placeholder='已保存（要换令牌就重新粘贴）';
+ghForm();gstat();sync();
 const c0=codeOf(location.search);
 if(c0){try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}incoming(c0,true)}
 }
