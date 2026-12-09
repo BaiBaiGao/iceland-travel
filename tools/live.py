@@ -118,21 +118,22 @@ def roads(near):
             pts = [(c[1], c[0]) for c in line if len(c) >= 2]
             if len(pts) < 2: continue
             DBG['roads']['lines'] += 1
-            # how much of this line runs along one of our routes
+            # keep only roads we actually drive on: most of the line must lie on one of our routes
             dens = []
             for (a, b), (c, d) in zip(pts, pts[1:]):
-                n = max(1, int(math.hypot(*[u - v for u, v in zip(km_xy(c, d), km_xy(a, b))]) / 0.4))
+                n = max(1, int(math.hypot(*[u - v for u, v in zip(km_xy(c, d), km_xy(a, b))]) / 0.2))
                 dens += [(a + (c - a) * j / n, b + (d - b) * j / n) for j in range(n)]
             dens.append(pts[-1])
-            hits = [near.days(la, lo, 1.0) for la, lo in dens]
-            frac = sum(1 for h in hits if h) / len(hits)
-            if frac < 0.5: continue
+            hits = [near.days(la, lo, 3.0) for la, lo in dens]
+            ds = sorted(min(h.values()) if h else 9.0 for h in hits)
+            med, p80 = ds[len(ds) // 2], ds[int(len(ds) * 0.8)]
+            if med >= 0.21 or p80 >= 0.35: continue
             DBG['roads']['near'] += 1
-            allhit = {}
+            cnt = {}
             for h in hits:
-                for key in h:
-                    allhit[key] = allhit.get(key, 0) + 1
-            hit = {key: 0 for key, c in allhit.items() if c >= max(2, 0.3 * len(hits))}
+                for key, dist in h.items():
+                    if dist < 0.35: cnt[key] = cnt.get(key, 0) + 1
+            hit = {key: 0 for key, c in cnt.items() if c >= 0.5 * len(hits)}
             if not hit: continue
             s = segs.setdefault(bid, {'g': [], 'd': {}})
             s['g'].append([[round(la, 3), round(lo, 3)] for la, lo in simplify(pts, 0.12)])
