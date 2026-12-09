@@ -438,6 +438,20 @@ kbd{font:600 11px/1 "Barlow Condensed",system-ui,sans-serif;padding:2px 5px;bord
 @media(max-width:1000px){.bar .quick{width:auto;flex:none}.bar .quick a{flex:none}.panel[data-snap=peek] .mapbtn{display:none}}
 .pbody .tl li{grid-template-columns:6em minmax(0,1fr)}
 
+.locbtn{position:absolute;right:10px;bottom:44px;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer;z-index:3;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.locbtn svg{width:24px;height:24px}.locbtn .fillme{opacity:0}
+.locbtn[data-s=follow],.locbtn[data-s=free],.locbtn[data-s=wait]{color:#1a73e8}.locbtn[data-s=follow] .fillme{opacity:1}
+.locbtn[data-s=wait] svg{animation:locp .9s ease-in-out infinite alternate}@keyframes locp{to{opacity:.25}}
+.lochud{position:absolute;left:10px;right:66px;bottom:44px;max-width:470px;z-index:2;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-left:3px solid #1a73e8;border-radius:10px;padding:8px 11px;font-size:14.5px;line-height:1.45;box-shadow:0 6px 22px rgba(0,0,0,.18)}
+.lochud .l2{display:flex;flex-wrap:wrap;gap:2px 12px;color:var(--mute);font-size:13px;margin-top:3px}.lochud .l2 b{color:var(--ink);font-weight:600}.lochud .warn{color:var(--red);font-weight:600}
+.lochud .l3{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}.lochud .l3:empty{display:none}
+.lochud .l3 a,.lochud .l3 button{min-height:34px;display:inline-flex;align-items:center;padding:0 12px;border-radius:17px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:13.5px;text-decoration:none;cursor:pointer}
+.lochud .l3 a.g{background:#1a73e8;border-color:#1a73e8;color:#fff;font-weight:600}
+.lochud .simtag{font-style:normal;font-size:11.5px;font-weight:700;color:#fff;background:#1a73e8;border-radius:4px;padding:1px 5px;margin-right:6px;vertical-align:1px}
+.mapbox.loc .scale,.mapbox.loc .hint{display:none}.info{z-index:4}
+#me{pointer-events:none}#me .halo{opacity:.18;transform-box:fill-box;transform-origin:center;animation:halo 2s ease-out infinite}@keyframes halo{0%{transform:scale(.45);opacity:.35}100%{transform:scale(1.15);opacity:0}}
+@media(prefers-reduced-motion:reduce){#me .halo,.locbtn[data-s=wait] svg{animation:none}}
+@media(max-width:600px){.lochud{left:8px;right:62px;bottom:40px;font-size:14px}.locbtn{right:8px;bottom:40px}}
 .lvbtn{display:inline-flex;align-items:center;gap:6px}
 .lvbtn i{width:9px;height:9px;border-radius:50%;background:var(--mute);flex:none}
 .lvbtn[aria-pressed=true]{border-color:var(--ink)}
@@ -513,6 +527,8 @@ kbd{font:600 11px/1 "Barlow Condensed",system-ui,sans-serif;padding:2px 5px;bord
             <button class="fs" id="legBtn" type="button" aria-expanded="false" aria-controls="legend">图例</button>
             <button class="fs" id="fs" type="button" aria-label="全屏查看地图">⤢ 全屏</button>
           </div>
+          <div class="lochud" id="locHud" role="status" aria-live="polite" hidden></div>
+          <button class="locbtn" id="locBtn" type="button" data-s="off" aria-label="显示我的位置"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.2" fill="none" stroke="currentColor" stroke-width="2"/><circle class="fillme" cx="12" cy="12" r="3.2" fill="currentColor"/><path d="M12 1.5v3.3M12 19.2v3.3M1.5 12h3.3M19.2 12h3.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
           <div class="legend" id="legend" hidden></div>
           <div class="info" id="info" role="status"><button type="button" aria-label="关闭" id="infoX">×</button><div id="infoT"></div></div>
         </div>
@@ -1785,6 +1801,8 @@ function goSup(s){const i=days().findIndex((_,j)=>supsFor(j).some(z=>z.k===s.k))
 const focusIn=id=>setTimeout(()=>{const el=$(id);if(el)el.focus({preventScroll:true})},350);
 function tools(){const t=tripDay();return[
   t>=0&&t<=10?['今天 · 第'+(t+1)+'天','跳到今天的路线',()=>{setPlan('A');select(t);UI.toCard()},'today 今天']:null,
+  ['我的位置 · 定位','在地图上看你在哪、离下一站和加油站多远',()=>{UI.toMap();window.LOC&&LOC.start()},'定位 位置 我在哪 gps 导航 location where'],
+  ['模拟开一段','没到冰岛也能试试定位效果',()=>{UI.toMap();window.LOC&&LOC.sim()},'模拟 定位 测试 试试 simulate demo'],
   ['全程总览','整条环岛路线',()=>{select(-1);UI.toMap()},'全程 总览 overview all'],
   ['B计划 · 赫本折返','东部或北部封路时用',()=>{setPlan('B');select(5);UI.toCard()},'b计划 备选 折返 plan b 封路'],
   ['原计划','逆时针环岛',()=>{setPlan('A');UI.toCard()},'原计划 a计划 plan a'],
@@ -1980,6 +1998,128 @@ fetchLive(true);
 setInterval(()=>{if(document.visibilityState==='visible')fetchLive()},10*60e3);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')fetchLive()});
 window.LIVE={get data(){return LV},fetch:fetchLive};
+})();
+
+// ---- GPS: blue dot + where we are on today's route; turn-by-turn goes to Google/Apple Maps ----
+(()=>{
+const NS='http://www.w3.org/2000/svg',me=document.createElementNS(NS,'g');me.id='me';svg.insertBefore(me,$('gratlab'));
+const btn=$('locBtn'),hud=$('locHud');
+let watch=null,fix=null,follow=false,compass=null,lastAlong=null,lastDay=-9,simT=0,wake=null,msg='',raf=0;
+const BLUE='#1a73e8',store=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}},load=k=>{try{return localStorage.getItem(k)}catch(_){return null}};
+function flyTo(t){cancelAnimationFrame(anim);manualView=true;const from=vb.slice(),t0=performance.now(),du=matchMedia('(prefers-reduced-motion:reduce)').matches?0:560;
+  const step=n=>{const q=du?Math.min(1,(n-t0)/du):1,e=1-(1-q)**3;vb=from.map((v,j)=>v+(t[j]-v)*e);render(q<1?{noLabels:1}:0);if(q<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
+const inIS=([x,y])=>x>-40&&x<1040&&y>-40&&y<733;
+const unP=([x,y])=>[A1-y/SX,x/(k*SX)+L0];
+const fk=v=>v<10?v.toFixed(1):Math.round(v).toLocaleString('en');
+const dur=h=>{const m=Math.round(h*60);return m<60?`${Math.max(1,m)} 分钟`:`${Math.floor(m/60)} 小时${m%60?` ${m%60} 分`:''}`};
+const hm=d=>`${String(d.getUTCHours()).padStart(2,'0')}:${String(d.getUTCMinutes()).padStart(2,'0')}`;
+// sunrise/sunset (Iceland keeps UTC all year)
+function sun(la,lo,ms){const R=Math.PI/180,J=Math.floor(ms/864e5)+2440587.5,n=Math.round(J-2451545+.0008),Js=n-lo/360,M=(357.5291+.98560028*Js)%360,C=1.9148*Math.sin(M*R)+.02*Math.sin(2*M*R)+.0003*Math.sin(3*M*R),L=(M+C+282.9372)%360,Jt=2451545+Js+.0053*Math.sin(M*R)-.0069*Math.sin(2*L*R),dec=Math.asin(Math.sin(L*R)*Math.sin(23.44*R)),cw=(Math.sin(-.833*R)-Math.sin(la*R)*Math.sin(dec))/(Math.cos(la*R)*Math.cos(dec));if(Math.abs(cw)>1)return null;const w=Math.acos(cw)/R/360,t=j=>new Date((j-2440587.5)*864e5);return[t(Jt-w),t(Jt+w)]}
+// project a map point onto a day's route: every nearby candidate as [offKm, alongKm]
+function cands(r,q){
+  const p=r.p;if(!r._c){const c=[0];for(let j=1;j<p.length;j++)c.push(c[j-1]+Math.hypot(p[j][0]-p[j-1][0],p[j][1]-p[j-1][1]));r._c=c}
+  const c=r._c,f=r.km.at(-1)/(c.at(-1)*KMU||1),o=[];
+  for(let j=1;j<p.length;j++){const[ax,ay]=p[j-1],[bx,by]=p[j],dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy,t=L?Math.max(0,Math.min(1,((q[0]-ax)*dx+(q[1]-ay)*dy)/L)):0;
+    o.push([Math.hypot(q[0]-ax-t*dx,q[1]-ay-t*dy)*KMU,(c[j-1]+t*Math.sqrt(L))*KMU*f])}
+  return o}
+function onRoute(i,q,prev){const o=cands(rts()[i],q),m=Math.min(...o.map(a=>a[0])),pool=o.filter(a=>a[0]<=m+.6);
+  if(prev==null)return pool.reduce((a,b)=>b[1]<a[1]?b:a);const fw=pool.filter(a=>a[1]>=prev-.3);return fw.length?fw.reduce((a,b)=>b[1]<a[1]?b:a):pool.reduce((a,b)=>Math.abs(b[1]-prev)<Math.abs(a[1]-prev)?b:a)}
+function dayFor(q){if(sel>=0)return sel;const t=tripDay();if(t>=0&&t<days().length)return t;
+  let best=0,bd=1e9;rts().forEach((r,i)=>{const d=onRoute(i,q)[0];if(d<bd){bd=d;best=i}});return best}
+const fuelCache=new Map();
+function fuels(i){const key=plan+i;if(!fuelCache.has(key))fuelCache.set(key,SUP.filter(s=>s.fuel).map(s=>{const[o,a]=onRoute(i,P(s.la,s.lo));return{s,o,a}}).filter(z=>z.o<=4).sort((a,b)=>a.a-b.a));return fuelCache.get(key)}
+function avgKmh(d){const m=(d.km||'').match(/([\d.]+)\s*km[^·]*·\s*([\d.]+)(?:–([\d.]+))?\s*h/);if(!m)return 65;const h=(+m[2]+(+(m[3]||m[2])))/2;return Math.max(45,Math.min(90,+m[1]/h))}
+function heading(){if(fix&&fix.hd!=null&&fix.sp>2)return fix.hd;return compass}
+
+function drawMe(){
+  if(!fix){me.innerHTML='';return}
+  const q=P(fix.la,fix.lo);if(!inIS(q)){me.innerHTML='';return}
+  const s=vb[2]/BW,[x,y]=q,r=7*s,acc=Math.min(fix.acc||0,4000)/1000/KMU,h=heading();let H='';
+  if(acc>r*1.6)H+=`<circle cx="${x}" cy="${y}" r="${acc}" fill="${BLUE}" fill-opacity=".12" stroke="${BLUE}" stroke-opacity=".4" stroke-width="${s}"/>`;
+  if(h!=null)H+=`<path d="M${x} ${y}L${x-14*s} ${y-27*s}A${30*s} ${30*s} 0 0 1 ${x+14*s} ${y-27*s}Z" fill="${BLUE}" fill-opacity=".28" transform="rotate(${h.toFixed(1)} ${x} ${y})"/>`;
+  H+=`<circle class="halo" cx="${x}" cy="${y}" r="${r*2.2}" fill="${BLUE}"/><circle cx="${x}" cy="${y}" r="${r+2.6*s}" fill="#fff"/><circle cx="${x}" cy="${y}" r="${r}" fill="${BLUE}"/>`;
+  me.innerHTML=H}
+const _render=render;render=function(o){_render(o);drawMe()};
+
+function setBtn(st){btn.dataset.s=st;btn.setAttribute('aria-label',{off:'显示我的位置',wait:'正在定位…',follow:'关闭定位',free:'回到我的位置'}[st]||'显示我的位置');btn.title=btn.getAttribute('aria-label')}
+function setFollow(on){follow=on;if(watch!=null||simT)setBtn(on?'follow':(fix?'free':'wait'))}
+const _go=go;go=function(){setFollow(false);_go()};
+svg.addEventListener('pointermove',()=>{if(follow&&drag&&drag.moved&&fingers.size<2)setFollow(false)});
+
+function center(fly){if(!fix)return;const q=P(fix.la,fix.lo);if(!inIS(q))return;
+  if(fly||vb[2]>260){const w=Math.min(vb[2],fly?170:vb[2]),h=w*BH/BW;flyTo([q[0]-w/2,q[1]-h*.42,w,h]);return}
+  if(drag||fingers.size)return;manualView=true;vb=[q[0]-vb[2]/2,q[1]-vb[3]*.42,vb[2],vb[3]];render()}
+
+function onFix(f,sim){
+  const first=!fix;fix=f;msg='';
+  if(watch!=null||simT)setBtn(follow?'follow':'free');
+  if(follow&&inIS(P(f.la,f.lo)))center(first);else{cancelAnimationFrame(raf);raf=requestAnimationFrame(drawMe)}
+  hudDraw(sim)}
+
+function hudDraw(sim){
+  box.classList.add('loc');hud.hidden=false;
+  if(msg&&!fix){hud.innerHTML=`<div class="l1">${msg}</div>`;return}
+  if(!fix){hud.innerHTML=`<div class="l1">正在找 GPS 信号…</div><div class="l2"><span>室内或车里可能要等半分钟</span></div>`;return}
+  const q=P(fix.la,fix.lo);
+  if(!inIS(q)){const[kx,ky]=[PL.kef[1],PL.kef[2]],R=Math.PI/180,dd=6371*Math.acos(Math.min(1,Math.sin(fix.la*R)*Math.sin(kx*R)+Math.cos(fix.la*R)*Math.cos(kx*R)*Math.cos((fix.lo-ky)*R)));
+    hud.innerHTML=`<div class="l1">你现在不在冰岛，离凯夫拉维克机场约 <b class="num">${fk(dd)}</b> km</div><div class="l2"><span>到了冰岛，这里会显示你在当天路线上的位置、下一站和加油站</span></div><div class="l3"><button type="button" data-loc="sim">模拟开一段试试</button></div>`;return}
+  const i=dayFor(q),D=days(),d=D[i];if(i!==lastDay){lastDay=i;lastAlong=null;if(!sim)try{const m=JSON.parse(load('ice-along')||'null');if(m&&m.d===plan+i&&Date.now()-m.t<8*36e5)lastAlong=m.a}catch(_){}}
+  const[off,al]=onRoute(i,q,lastAlong),tot=rts()[i].km.at(-1);if(off<=3){lastAlong=al;if(!sim)store('ice-along',JSON.stringify({d:plan+i,a:al,t:Date.now()}))}
+  const spd=fix.sp!=null&&fix.sp>1?fix.sp*3.6:null,v=avgKmh(d);
+  const skm=stopKm(i);let nx=null;d.stops.forEach((z,ix)=>{const kk=z.replace('?',''),km=skm[ix];if(nx||typeof km!=='number'||km<=al+.3)return;nx={kk,km,stay:isStay(d,ix)}});
+  const stay=SK(d),fuel=fuels(i).find(z=>z.a>al+.3),st=sun(fix.la,fix.lo,Date.now()),now=new Date();
+  let l1,l2=[];
+  if(off>3){l1=`不在 D${i+1} 路线上 · 离路线约 <b class="num">${fk(off)}</b> km`;
+    l2.push(`<span>D${i+1} · ${esc(d.d)} ${esc(d.t.replace(/^B · /,''))}</span>`)}
+  else{const left=Math.max(0,tot-al);
+    l1=`D${i+1} · 已开 <b class="num">${fk(al)}</b> km · 还剩 <b class="num">${fk(left)}</b> km${stay&&PL[stay]?` 到 <b>${esc(wnm(stay))}</b>`:''} · 约 ${dur(left/v)}`;
+    if(nx&&!nx.stay)l2.push(`<span>下一站 <b>${esc(wnm(nx.kk))}</b> ${fk(nx.km-al)} km</span>`)}
+  if(off>3){const R=Math.PI/180,gd=(a,b,c,e)=>6371*Math.acos(Math.min(1,Math.sin(a*R)*Math.sin(c*R)+Math.cos(a*R)*Math.cos(c*R)*Math.cos((b-e)*R)));const nf=SUP.filter(z=>z.fuel).map(z=>[z,gd(fix.la,fix.lo,z.la,z.lo)]).sort((a,b)=>a[1]-b[1])[0];if(nf)l2.push(`<span>⛽ 最近 ${esc(nf[0].n.replace(/（.*?）/g,''))}（直线 ${fk(nf[1])} km）</span>`)}
+  else l2.push(fuel?`<span>⛽ ${esc(fuel.s.n.replace(/（.*?）/g,''))} ${fk(Math.max(0,fuel.a-al))} km</span>`:`<span>⛽ 今天前方没有加油站</span>`);
+  if(st){if(now<st[0])l2.push(`<span>日出 ${hm(st[0])}</span>`);else if(now<st[1]){const m=(st[1]-now)/36e5;l2.push(`<span${m<1?' class="warn"':''}>日落 ${hm(st[1])}${m<2?`（还有 ${dur(m)}）`:''}</span>`)}else l2.push(`<span class="warn">天黑了，开慢点</span>`)}
+  if(spd!=null)l2.push(`<span class="num">${Math.round(spd)} km/h</span>`);
+  if(fix.acc>300)l2.push(`<span>定位误差约 ${fk(fix.acc/1000)} km</span>`);
+  const tgt=off>3?(stay&&!NOGO.has(stay)?stay:null):(nx&&!NOGO.has(nx.kk)?nx.kk:(stay&&!NOGO.has(stay)?stay:null));
+  const navs=tgt?`<a class="g" href="${gURL(tgt)}" target="_blank" rel="noopener">导航到 ${esc(wnm(tgt))}</a><a href="${aURL(tgt)}" target="_blank" rel="noopener">苹果地图</a>`:(i===D.length-1?`<a class="g" href="${gURL('kef')}" target="_blank" rel="noopener">导航到机场</a>`:'');
+  hud.innerHTML=`<div class="l1">${sim?'<i class="simtag">模拟</i>':''}${l1}</div><div class="l2">${l2.join('')}</div><div class="l3">${navs}${sim?'<button type="button" data-loc="stop">停止模拟</button>':''}</div>`}
+
+hud.addEventListener('click',e=>{const b=e.target.closest('[data-loc]');if(!b)return;if(b.dataset.loc==='sim')simulate();else stop()});
+
+function onOri(e){let h=null;if(e.webkitCompassHeading!=null)h=e.webkitCompassHeading;else if(e.absolute&&e.alpha!=null)h=360-e.alpha;if(h==null)return;
+  h=(h+((screen.orientation&&screen.orientation.angle)||0))%360;if(compass==null||Math.abs(((h-compass+540)%360)-180)>3){compass=h;if(fix&&!(fix.sp>2)){cancelAnimationFrame(raf);raf=requestAnimationFrame(drawMe)}}}
+function oriOn(){try{const DOE=window.DeviceOrientationEvent;if(!DOE)return;
+  const add=()=>{addEventListener('deviceorientationabsolute',onOri);addEventListener('deviceorientation',onOri)};
+  if(typeof DOE.requestPermission==='function')DOE.requestPermission().then(r=>{if(r==='granted')add()}).catch(()=>{});else add()}catch(_){}}
+function oriOff(){removeEventListener('deviceorientationabsolute',onOri);removeEventListener('deviceorientation',onOri);compass=null}
+async function lock(){try{if(navigator.wakeLock&&!wake&&document.visibilityState==='visible'){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}}catch(_){}}
+document.addEventListener('visibilitychange',()=>{if(watch!=null&&document.visibilityState==='visible')lock()});
+
+function start(){
+  stopSim();if(watch!=null){setFollow(true);center(true);return}
+  follow=true;fix=null;msg='';setBtn('wait');store('ice-loc','1');
+  if(!navigator.geolocation||!window.isSecureContext){msg='这个打开方式拿不到定位，用 GitHub Pages 的链接打开就行';setBtn('off');hudDraw();return}
+  oriOn();lock();hudDraw();
+  watch=navigator.geolocation.watchPosition(p=>{const c=p.coords;onFix({la:c.latitude,lo:c.longitude,acc:c.accuracy,hd:c.heading,sp:c.speed})},e=>{
+    if(e.code===1){const fr=window.top!==window;stop(true);store('ice-loc','0');msg=fr?'这个预览里拿不到定位，用 GitHub Pages 的链接打开就行':'没拿到定位权限。iPhone：设置 → 隐私与安全性 → 定位服务 → Safari 网站 → 使用 App 期间；安卓：点地址栏左边的图标 → 权限 → 位置 → 允许';box.classList.add('loc');hud.hidden=false;hud.innerHTML=`<div class="l1">${msg}</div>`;setBtn('off')}
+    else if(!fix){msg='暂时没有 GPS 信号，还在继续找…';hudDraw()}},{enableHighAccuracy:true,maximumAge:5000,timeout:30000})}
+function stop(keepMsg){if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;stopSim();oriOff();if(wake){wake.release().catch(()=>{});wake=null}
+  fix=null;follow=false;lastAlong=null;lastDay=-9;setBtn('off');drawMe();if(!keepMsg){hud.hidden=true;box.classList.remove('loc');store('ice-loc','0')}}
+function stopSim(){if(simT){clearInterval(simT);simT=0}}
+
+function simulate(){
+  if(watch!=null){navigator.geolocation.clearWatch(watch);watch=null}stopSim();
+  let i=sel>=0?sel:(tripDay()>=0&&tripDay()<days().length?tripDay():2);if(i!==sel)select(i);
+  const r=rts()[i],p=r.p;cands(r,p[0]);const c=r._c,step=.55/KMU;let g=0,j=1;
+  follow=true;fix=null;lastAlong=null;lastDay=-9;setBtn('follow');
+  const tick=()=>{while(j<p.length-1&&c[j]<g)j++;const L=c[j]-c[j-1]||1,t=Math.min(1,Math.max(0,(g-c[j-1])/L)),x=p[j-1][0]+(p[j][0]-p[j-1][0])*t,y=p[j-1][1]+(p[j][1]-p[j-1][1])*t;
+    const[la,lo]=unP([x,y]),hd=(Math.atan2(p[j][0]-p[j-1][0],-(p[j][1]-p[j-1][1]))*180/Math.PI+360)%360;
+    onFix({la,lo,acc:15,hd,sp:23+Math.random()*2},true);g+=step;if(g>c.at(-1)){stopSim();hudDraw(true)}};
+  setTimeout(()=>{tick();simT=setInterval(tick,450)},600)}
+
+btn.onclick=()=>{const st=btn.dataset.s;if(st==='follow'){stop();return}if(st==='free'){setFollow(true);center(true);return}if(st==='wait'){stop();return}start()};
+setBtn('off');
+try{if(load('ice-loc')==='1'&&navigator.permissions)navigator.permissions.query({name:'geolocation'}).then(p=>{if(p.state==='granted')start()}).catch(()=>{})}catch(_){}
+window.LOC={start,stop,sim:simulate,get fix(){return fix},get follow(){return follow}};
 })();
 
 window.RB={get sel(){return sel},get vb(){return vb},get plan(){return plan}};
