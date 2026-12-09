@@ -26,7 +26,7 @@ jobs:
         run: |
           cd out
           git init -q -b live
-          git add live.json
+          git add live.json segs.json 2>/dev/null || git add live.json
           git -c user.name="roadbook-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "live data $(date -u +%Y-%m-%dT%H:%MZ)"
           git push -qf "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" live
         env:

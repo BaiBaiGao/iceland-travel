@@ -135,7 +135,7 @@ def roads(near):
             hit = {key: 0 for key, c in allhit.items() if c >= max(2, 0.3 * len(hits))}
             if not hit: continue
             s = segs.setdefault(bid, {'g': [], 'd': {}})
-            s['g'].append([[round(la, 4), round(lo, 4)] for la, lo in simplify(pts, 0.08)])
+            s['g'].append([[round(la, 3), round(lo, 3)] for la, lo in simplify(pts, 0.12)])
             for p, v in daylist(hit).items():
                 s['d'][p] = sorted(set(s['d'].get(p, [])) | set(v))
             s['road'] = pr.get('VEGNR')
@@ -231,7 +231,14 @@ def main():
         print(name, f'{time.time() - t0:.1f}s', len(res.get(name) or []), ERR.get(name, ''))
     res['err'] = ERR
     res['dbg'] = DBG
-    import os; os.makedirs(os.path.dirname(out_path) or '.', exist_ok=True)
+    import os, hashlib; os.makedirs(os.path.dirname(out_path) or '.', exist_ok=True)
+    # road geometry rarely changes: keep it in its own file so phones only re-download the statuses
+    if res.get('roads'):
+        geo = {r['id']: {'g': r.pop('g'), 'd': r.pop('d'), 'n': r['n'], 'road': r.pop('road', None)} for r in res['roads']}
+        gtxt = json.dumps(geo, ensure_ascii=False, separators=(',', ':'), sort_keys=True)
+        res['sv'] = hashlib.sha1(gtxt.encode()).hexdigest()[:10]
+        with open(os.path.join(os.path.dirname(out_path), 'segs.json'), 'w', encoding='utf-8') as f:
+            f.write(gtxt)
     with open(out_path, 'w', encoding='utf-8') as f:
         json.dump(res, f, ensure_ascii=False, separators=(',', ':'))
     print('wrote', out_path, os.path.getsize(out_path), 'bytes')
