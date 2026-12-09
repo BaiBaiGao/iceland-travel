@@ -2,7 +2,8 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>try{const t=localStorage.getItem('ice-theme');if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
 <title>冰岛（Ísland）冬季环岛路书</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -237,12 +238,12 @@ tbody tr[data-i]{cursor:pointer}tbody tr[data-i]:hover{background:var(--chip)}
 .wxt{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 6px}
 .wxt th{font-weight:500;color:var(--mute);text-align:left;font-size:12px;padding:4px 4px;border-bottom:1px solid var(--line)}
 .wxt td{padding:5px 4px;border-bottom:1px solid var(--line)}
-.wxt td.bad{color:#c8102e;font-weight:600}
+.wxt td.bad{color:var(--red);font-weight:600}
 .wxa{list-style:none;margin:4px 0;padding:0;font-size:13.5px}
 .wxa li{padding:5px 8px;margin:3px 0;border-radius:6px;background:var(--paper);border-left:3px solid var(--line)}
-.wxa li.r{border-left-color:#c8102e;background:#fbebeb}
-.wxa li.o{border-left-color:#d98b00;background:#f9eeda}
-.aur{margin:6px 0;font-size:14px}.aur b.g{color:#1f7a3a}.aur b.o{color:#b36b00}
+.wxa li.r{border-left-color:var(--red);background:light-dark(#fbebeb,#3a1a1e)}
+.wxa li.o{border-left-color:#d98b00;background:light-dark(#f9eeda,#3a2c12)}
+.aur{margin:6px 0;font-size:14px}.aur b.g{color:light-dark(#1f7a3a,#6fcf97)}.aur b.o{color:light-dark(#b36b00,#f2b450)}
 .wxl{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
 .wxl a{font-size:12.5px;padding:5px 10px;border:1px solid var(--line);border-radius:14px;color:var(--ink);text-decoration:none}
 /* ledger */
@@ -286,35 +287,173 @@ tbody tr[data-i]{cursor:pointer}tbody tr[data-i]:hover{background:var(--chip)}
 .led-in{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:60;width:min(520px,calc(100vw - 24px));background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:8px;box-shadow:0 10px 30px -10px rgba(0,0,0,.45);padding:14px 16px}
 .led-in p{margin:0 0 10px}
 .led-empty{color:var(--mute);font-size:14px;padding:14px 4px}
+
+/* ===== v4 shell: the map fills the screen; the roadbook sits beside it (desktop) or in a bottom sheet (phone) ===== */
+html,body{height:100%}
+body{overflow:hidden;overscroll-behavior:none}
+kbd{font:600 11px/1 "Barlow Condensed",system-ui,sans-serif;padding:2px 5px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;color:var(--mute);background:var(--paper)}
+.app{display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh}
+.bar{display:flex;align-items:center;gap:10px 16px;padding:8px max(14px,env(safe-area-inset-left));background:var(--paper);border-bottom:1px solid var(--line);position:relative;z-index:30}
+.brand{min-width:0}
+.brand h1{font-size:21px;line-height:1.15;white-space:nowrap}
+.brand .sub{font-size:12.5px;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .today{margin:0;flex:none}
+.bar .today button,.bar .today span{min-height:36px;padding:6px 14px;font-size:14px}
+.bar .quick{margin-left:auto;flex-wrap:nowrap;gap:6px}
+.bar .quick a{min-height:44px;min-width:0;padding:4px 12px;border-radius:10px}
+.bar .quick a b{font-size:14px;white-space:nowrap}.bar .quick a span{font-size:11px;white-space:nowrap}
+.bar .quick a.sos b{font-size:20px}
+.ib{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;flex:none}
+.ib:hover{border-color:color-mix(in srgb,var(--ink) 40%,var(--line))}
+.sbtn{padding:0 10px 0 12px;min-width:150px;justify-content:flex-start;color:var(--mute);background:var(--bg)}
+.sbtn span{flex:1;text-align:left}
+#themeBtn[data-t=dark] svg{transform:rotate(180deg)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) clamp(380px,33vw,500px);min-height:0}
+.mapcol{display:flex;flex-direction:column;gap:8px;padding:10px;min-height:0;min-width:0}
+.mapcol .mapbox{flex:1 1 auto;min-height:0;aspect-ratio:auto;border-radius:10px}
+.mapcol .strip{margin:0;flex:none}
+.strip button{border-radius:0}
+.strip button:first-child{border-radius:8px 0 0 8px}.strip button:last-child{border-radius:0 8px 8px 0}
+.legend{position:absolute;left:10px;top:56px;z-index:3;display:grid;grid-template-columns:1fr;gap:5px;margin:0;padding:10px 12px;max-height:calc(100% - 110px);overflow:auto;background:color-mix(in srgb,var(--paper) 95%,transparent);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.16);font-size:13px;color:var(--ink)}
+.legend[hidden]{display:none}
+#legBtn[aria-expanded=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.panel{display:flex;flex-direction:column;min-height:0;background:var(--bg);border-left:1px solid var(--line)}
+.sheethead{background:var(--paper);border-bottom:1px solid var(--line);flex:none}
+.grab,.dockrow,.mapbtn{display:none}
+.tabrow{display:flex;align-items:center;gap:6px;padding:6px 8px}
+.tabs{display:flex;gap:2px;flex:1;background:var(--chip);border-radius:10px;padding:3px}
+.tabs button{flex:1;min-height:40px;border:0;border-radius:8px;background:none;color:var(--mute);font:inherit;font-size:15px;font-weight:600;cursor:pointer;letter-spacing:.04em}
+.tabs button[aria-selected=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.pbody{flex:1 1 auto;overflow:auto;overscroll-behavior:contain;padding:12px 12px 28px;container-type:inline-size;container-name:pb;scroll-padding-top:8px}
+.tab{display:grid;gap:14px}
+.tab[hidden]{display:none}
+.blk{scroll-margin-top:8px}
+.blk h2{font-size:19px;margin:8px 0 10px}
+.blk>.sheet,.blk .sheet{border-radius:10px}
+.leg{border-radius:10px}
+.pbody .grid2,.pbody .grid3,.pbody .led-grid,.pbody .led-grid2,.pbody .tips{grid-template-columns:minmax(0,1fr)}
+.pbody .gal{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.pbody .galf{margin-bottom:10px}
+@container pb (min-width:640px){.pbody .grid2,.pbody .led-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container pb (max-width:700px){
+  .stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .stack tr{display:grid;padding-block:8px;border-top:1px solid var(--line)}
+  .stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:5.5em;text-align:start;white-space:normal}
+  .stack td::before{content:attr(data-l);float:inline-start;width:5em;margin-inline-start:-5.5em;color:var(--mute);font:400 13px/1.6 "Noto Sans SC",sans-serif}
+  table{font-size:14px}
+}
+.foot{margin:18px 0 0;padding:14px 4px 0;border-top:1px solid var(--line)}
+.flash{animation:flash 1.8s ease-out}
+@keyframes flash{0%,30%{box-shadow:0 0 0 3px color-mix(in srgb,var(--sun) 80%,transparent);background:color-mix(in srgb,var(--sun) 16%,var(--paper))}100%{box-shadow:0 0 0 0 transparent}}
+/* hot links + FAQ */
+.hot{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.hot a{display:flex;flex-direction:column;justify-content:center;min-height:58px;padding:8px 12px;border-radius:10px;background:var(--paper);border:1px solid var(--line);color:var(--ink);text-decoration:none;line-height:1.25}
+.hot a b{font-size:16px}.hot a span{font-size:12.5px;color:var(--mute)}
+.hot a.sos{background:var(--red);border-color:var(--red);color:#fff}.hot a.sos span{color:#fff;opacity:.9}.hot a.sos b{font:700 24px/1 "Barlow Condensed",sans-serif}
+.hot a.tel b{font:700 22px/1 "Barlow Condensed",sans-serif}
+.fqc{display:flex;align-items:center;gap:8px;font:700 15px/1.3 "Noto Sans SC",sans-serif;margin:16px 0 4px;color:var(--ink)}
+.fqc i{width:10px;height:10px;border-radius:50%;flex:none}
+.fq{background:var(--paper);border:1px solid var(--line);border-radius:10px;margin-top:6px;scroll-margin-top:8px}
+.fq summary{list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px 14px;min-height:46px;cursor:pointer;font-weight:600;font-size:15px;line-height:1.4}
+.fq summary::-webkit-details-marker{display:none}
+.fq summary::after{content:"";flex:none;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin-top:-4px;transition:transform .2s}
+.fq[open] summary::after{transform:rotate(225deg);margin-top:4px}
+.fa{padding:0 14px 13px;font-size:14.5px;line-height:1.65}
+.fa p{margin:0 0 6px}.fa ul{margin:4px 0 6px;padding-left:1.2em}.fa li{margin:2px 0}
+.fa a{color:var(--ink)}
+.fa b{font-weight:700}
+.fqb{min-height:36px;margin:4px 6px 0 0;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:inherit;font-size:13.5px;cursor:pointer}
+.fqb:hover{border-color:var(--ink)}
+/* search palette */
+.pal{position:fixed;inset:0;z-index:80;background:rgba(5,15,20,.42);backdrop-filter:blur(3px);display:flex;justify-content:center;align-items:flex-start;padding:10vh 12px 12px}
+.pal[hidden]{display:none}
+.palbox{width:min(640px,100%);max-height:min(72vh,640px);display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 60px -12px rgba(0,0,0,.5);overflow:hidden}
+.palin{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 16px;border-bottom:1px solid var(--line);color:var(--mute)}
+.palin input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--ink);font:inherit;font-size:17px;min-height:50px}
+.palin input::-webkit-search-cancel-button{display:none}
+.palx{min-height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--mute);font:600 12px "Barlow Condensed",sans-serif;cursor:pointer}
+#palR{list-style:none;margin:0;padding:6px;overflow:auto;flex:1}
+#palR li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:center;padding:9px 10px;border-radius:9px;cursor:pointer}
+#palR li[aria-selected=true]{background:var(--chip)}
+#palR .pk{grid-row:span 2;align-self:start;margin-top:2px;font-size:11.5px;line-height:1.5;padding:0 7px;border-radius:5px;background:var(--bg);color:var(--mute);white-space:nowrap;min-width:3.6em;text-align:center}
+#palR .pk.k-faq{color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}
+#palR .pk.k-day{color:var(--paper);background:var(--ink)}
+#palR b{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#palR small{color:var(--mute);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#palR mark{background:color-mix(in srgb,var(--sun) 45%,transparent);color:inherit;border-radius:2px}
+#palR .pe{display:block;padding:18px 10px;color:var(--mute);cursor:default;font-size:14px}
+.palft{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0;padding:8px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
+.palft kbd{margin-right:2px}
+
+/* ===== phone / tablet: map full screen, roadbook in a draggable bottom sheet ===== */
+@media(max-width:1000px){
+  .app{display:block;height:auto}
+  .bar{position:fixed;top:0;left:0;right:0;gap:8px;padding:6px 10px;padding-top:calc(6px + env(safe-area-inset-top))}
+  .brand h1{font-size:17px}.brand .sub{display:none}
+  .bar .quick a:not(.sos):not(.road){display:none}
+  .bar .quick a{min-height:40px;padding:2px 10px}.bar .quick a span{display:none}
+  .bar .quick a.sos b{font-size:18px}
+  .sbtn{min-width:44px;padding:0 10px}.sbtn span,.sbtn kbd{display:none}
+  .ib{min-height:40px;min-width:40px}
+  .stage{display:block}
+  .mapcol{position:fixed;left:0;right:0;top:var(--barH,56px);bottom:var(--mapB,120px);padding:0;gap:0;z-index:1}
+  .mapcol .mapbox{position:absolute;inset:0;border:0;border-radius:0}
+  .mapcol>.strip{display:none}
+  .panel{position:fixed;left:0;right:0;bottom:0;z-index:25;height:calc(100dvh - var(--barH,56px) - 8px);border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -10px 34px -8px rgba(0,0,0,.35);transform:translateY(calc(100% - 120px));transition:transform .32s cubic-bezier(.2,.85,.25,1);will-change:transform;overflow:hidden}
+  .panel.dragging{transition:none}
+  .sheethead{touch-action:none;user-select:none;border-radius:18px 18px 0 0;padding-bottom:2px}
+  .grab{display:block;width:100%;height:20px;border:0;background:none;padding:0;cursor:grab}
+  .grab i{display:block;width:40px;height:5px;margin:7px auto 0;border-radius:3px;background:color-mix(in srgb,var(--mute) 60%,transparent)}
+  .dockrow{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:6px;align-items:center;padding:0 8px 4px}
+  .dbtn{min-height:52px;border:0;border-radius:10px;background:var(--chip);color:var(--ink);font:inherit;font-size:24px;cursor:pointer}
+  .dbtn:disabled{opacity:.35}
+  .dslot{min-width:0}
+  .dslot .strip{display:flex;gap:4px;margin:0;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;touch-action:pan-x;padding:1px}
+  .dslot .strip::-webkit-scrollbar{display:none}
+  .dslot .strip button{flex:0 0 66px;min-height:52px;border-radius:9px;scroll-snap-align:center;padding:5px 6px}
+  .dslot .strip .all{flex:0 0 54px}
+  .dslot .strip button b{font-size:16px}
+  .tabrow{padding:2px 8px 6px}
+  .tabs button{min-height:38px;font-size:14.5px}
+  .mapbtn{display:inline-flex;min-height:44px;padding:0 10px;gap:2px;font-size:13px}
+  .panel[data-snap=peek] .mapbtn{visibility:hidden}
+  .pbody{padding:10px 10px 28px}
+  .info{bottom:10px}
+  .hint{bottom:30px}
+  .pal{padding-top:calc(8px + env(safe-area-inset-top))}
+  .palbox{max-height:calc(100dvh - 24px)}
+  .palft{display:none}
+}
+@media(max-width:600px){.legend{top:52px;font-size:12.5px}.ctl{gap:4px}.ctl .fs,.ctl .zoomout{padding:0 10px;font-size:13px}}
+@media(max-width:520px){.bar:has(#goToday) .brand{display:none}.bar .today span{display:none}.brand h1{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.panel{transition:none}.flash{animation:none}}
+
+@media(min-width:1001px) and (max-width:1400px){.bar .today small{display:none}}
+@media(min-width:1001px) and (max-width:1260px){.brand .sub{display:none}.bar .quick a span{display:none}.sbtn{min-width:44px}.sbtn span,.sbtn kbd{display:none}}
+@media(max-width:1000px){.ctl{flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 52px)}}
+
+@media(max-width:1000px){.bar .quick{width:auto;flex:none}.bar .quick a{flex:none}.panel[data-snap=peek] .mapbtn{display:none}}
+.pbody .tl li{grid-template-columns:6em minmax(0,1fr)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<section class="band"><div class="wrap">
-  <div class="top">
-    <div>
-      <h1>冰岛（Ísland）冬季环岛路书</h1>
-      <p class="sub">5人 · 2027年1月15日—25日 · 10晚 · 逆时针环岛 · 赫本（Höfn）是关键决策点</p>
-      <div class="today" id="today"></div>
-    </div>
-    <nav class="quick" aria-label="路上常用">
-      <a class="sos" href="tel:112"><b>112</b><span>紧急电话</span></a>
-      <a href="https://umferdin.is/en" target="_blank" rel="noopener"><b>路况</b><span>umferdin.is</span></a>
-      <a href="https://en.vedur.is" target="_blank" rel="noopener"><b>天气·风·极光</b><span>vedur.is</span></a>
-      <a href="https://safetravel.is" target="_blank" rel="noopener"><b>预警</b><span>safetravel.is</span></a>
-      <a href="#ledger"><b>记账</b><span>谁该给谁多少</span></a>
-      <a href="#notes"><b>记事本</b><span>住宿、密码、电话</span></a>
-    </nav>
-    <div class="stats">
-      <div><b>1,900–2,200 km</b><span>全程，视1/24安排</span></div>
-      <div><b>11:00–16:20</b><span>1月中旬雷克雅未克（Reykjavík）白昼</span></div>
-      <div><b>2 + 3</b><span>缓冲日 + 检查点</span></div>
-    </div>
-  </div>
+<div class="app" id="app">
+<header class="bar" id="bar">
+  <div class="brand"><h1>冰岛冬季环岛路书</h1><p class="sub">5人 · 2027年1月15–25日 · 逆时针 · 赫本（Höfn）是决策点</p></div>
+  <div class="today" id="today"></div>
+  <nav class="quick" aria-label="路上常用">
+    <a class="sos" href="tel:112"><b>112</b><span>紧急电话</span></a>
+    <a class="road" href="https://umferdin.is/en" target="_blank" rel="noopener"><b>路况</b><span>umferdin.is</span></a>
+    <a href="https://en.vedur.is" target="_blank" rel="noopener"><b>天气·风·极光</b><span>vedur.is</span></a>
+    <a href="https://safetravel.is" target="_blank" rel="noopener"><b>预警</b><span>safetravel.is</span></a>
+  </nav>
+  <button type="button" class="ib sbtn" id="searchBtn" aria-label="搜索地点、日期、问题" aria-keyshortcuts="Control+K Meta+K /"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>搜索</span><kbd>⌘K</kbd></button>
+  <button type="button" class="ib" id="themeBtn"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor"/></svg></button>
+</header>
 
-  <div class="main">
-    <div>
-      <div class="sheet mapsheet">
+<main class="stage">
+  <section class="mapcol" id="mapcol" aria-label="地图">
         <div class="mapbox" id="mapbox">
           <svg id="map" viewBox="0 0 1000 693" preserveAspectRatio="xMidYMid meet" role="img" tabindex="0" aria-label="冰岛（Ísland）环岛路线地形图" aria-describedby="mapHelp">
             <rect x="-3000" y="-3000" width="7000" height="7000" fill="var(--sea)"/>
@@ -351,44 +490,44 @@ tbody tr[data-i]{cursor:pointer}tbody tr[data-i]:hover{background:var(--chip)}
             </div>
             <button class="zoomout" id="zoomout" type="button">看全程</button>
             <button class="fs cambtn" id="camBtn" type="button" aria-pressed="true" aria-label="显示或隐藏摄影机位">机位</button>
+            <button class="fs" id="legBtn" type="button" aria-expanded="false" aria-controls="legend">图例</button>
             <button class="fs" id="fs" type="button" aria-label="全屏查看地图">⤢ 全屏</button>
           </div>
+          <div class="legend" id="legend" hidden></div>
           <div class="info" id="info" role="status"><button type="button" aria-label="关闭" id="infoX">×</button><div id="infoT"></div></div>
         </div>
         <div class="strip" id="days" role="group" aria-label="选择日期"></div>
+  </section>
+
+  <aside class="panel" id="panel" aria-label="路书">
+    <div class="sheethead" id="sheetHead">
+      <button type="button" class="grab" id="grab" aria-label="展开或收起"><i></i></button>
+      <div class="dockrow" id="dock" role="group" aria-label="翻页">
+        <button type="button" class="dbtn" id="dPrev" aria-label="前一天">‹</button>
+        <div class="dslot" id="dslot"></div>
+        <button type="button" class="dbtn" id="dNext" aria-label="后一天">›</button>
+        <button type="button" id="dCur" class="cur" hidden></button>
       </div>
-      <div class="legend" id="legend"></div>
-    </div>
-
-    <div class="side">
-      <div class="seg" role="group" aria-label="方案">
-        <button type="button" id="pA" aria-pressed="true">原计划</button>
-        <button type="button" id="pB" aria-pressed="false">B计划 · 赫本（Höfn）折返</button>
+      <div class="tabrow">
+        <div class="tabs" role="tablist" aria-label="分区">
+          <button type="button" role="tab" id="tb-trip" aria-controls="t-trip" aria-selected="true">行程</button>
+          <button type="button" role="tab" id="tb-tips" aria-controls="t-tips" aria-selected="false" tabindex="-1">锦囊</button>
+          <button type="button" role="tab" id="tb-photos" aria-controls="t-photos" aria-selected="false" tabindex="-1">风景</button>
+          <button type="button" role="tab" id="tb-tools" aria-controls="t-tools" aria-selected="false" tabindex="-1">工具</button>
+        </div>
+        <button type="button" class="ib mapbtn" id="dMap" aria-label="收起，看地图"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>地图</span></button>
       </div>
-      <p class="sr-only" id="dayStatus" role="status"></p>
-      <div class="sheet leg" id="card"></div>
     </div>
-  </div>
-</div></section>
-
-<section class="band" style="padding-top:0"><div class="wrap">
-  <h2>沿途风景</h2>
-  <div class="galf" id="galf" role="group" aria-label="按天筛选"></div>
-  <div class="gal" id="gal"></div>
-</div></section>
-
-<section class="band" style="padding-top:0" id="cams"><div class="wrap">
-  <h2>摄影机位</h2>
-  <p class="note" style="margin:0 0 10px">34个机位，地图上点相机图标看详情；选中某一天时只显示当天路线附近的机位。焦段按全画幅等效给的是常见构图建议；坐标是大致位置，导航到停车点后按现场标识走。</p>
-  <div class="sheet" style="padding:4px 8px">
-  <table class="stack" id="camTbl"><thead><tr><th scope="col">机位</th><th scope="col">哪天</th><th scope="col">焦段</th><th scope="col">拍摄时机</th><th scope="col">停车后步行（单程）</th><th scope="col">偏离路线</th><th scope="col">无人机</th></tr></thead><tbody></tbody></table>
-  </div>
-  <p class="note">带①–⑮编号的来自抖音「旅拍摄影师ral」的冰岛机位笔记文案；其中⑩（高地沿途风景）不是具体机位，⑪（冰河湖往维克方向第二个停车点的大山体）信息不足没法定位。其余为常见经典机位。表里和地图弹窗里的照片是维基共享资源的开放许可照片，只作示意，不是抖音原图；看原图请点弹窗里的「看抖音原帖」。无人机规则依据 <a href="https://www.vatnajokulsthjodgardur.is/en/drone-rules">瓦特纳冰川国家公园无人机规定</a> 和 <a href="https://ust.is/english/visiting-iceland/drones-in-protected-areas/flights-in-protected-areas">冰岛自然保护区飞行规定</a>，飞前再查一次官方地图。</p>
-</div></section>
-
-<section class="band" style="padding-top:0"><div class="wrap">
-  <h2>原计划的三个检查点</h2>
-  <div class="grid3">
+    <div class="pbody" id="pbody">
+      <section class="tab" id="t-trip" role="tabpanel" aria-labelledby="tb-trip">
+        <div class="seg" role="group" aria-label="方案">
+          <button type="button" id="pA" aria-pressed="true">原计划</button>
+          <button type="button" id="pB" aria-pressed="false">B计划 · 赫本（Höfn）折返</button>
+        </div>
+        <p class="sr-only" id="dayStatus" role="status"></p>
+        <div class="sheet leg" id="card"></div>
+        <div class="blk" id="checks"><h2>原计划的三个检查点</h2>
+          <div class="grid3">
     <div class="sheet"><h3><span class="dm"><span>1</span></span>1/19晚 · 赫本（Höfn）<span class="tag r">最重要</span></h3>
       <p>看20、21日东部峡湾（Austfirðir）1号环岛公路（Hringvegurinn）和默德吕达尔高原（Möðrudalsöræfi）的路况与风速预报。</p>
       <ul class="ck">
@@ -401,25 +540,43 @@ tbody tr[data-i]{cursor:pointer}tbody tr[data-i]:hover{background:var(--chip)}
     <div class="sheet"><h3><span class="dm"><span>3</span></span>1/22 · 米湖（Mývatn）和布伦迪欧斯（Blönduós）</h3>
       <p>早上看厄克斯纳达尔山口（Öxnadalsheiði），封了就在阿克雷里（Akureyri）等到重开；晚上看23日的霍尔塔沃尔杜山口（Holtavörðuheiði），封了就留在布伦迪欧斯（Blönduós），24日再走，仍赶得上25日航班。</p></div>
   </div>
-</div></section>
-
-<section class="band" style="padding-top:0"><div class="wrap">
-  <h2>每日路线总表</h2>
-  <div class="sheet" style="padding:4px 8px">
+        </div>
+        <div class="blk" id="table"><h2>每日路线总表</h2>
+          <div class="sheet" style="padding:4px 8px">
   <table class="stack" id="tbl"><thead><tr><th scope="col">日期</th><th scope="col">路线</th><th scope="col">公里/纯驾驶</th><th scope="col">最高海拔</th><th scope="col">住宿</th><th scope="col">整组目标价/晚</th></tr></thead><tbody></tbody></table>
   </div>
-</div></section>
+        </div>
+      </section>
 
-<section class="band" style="padding-top:0"><div class="wrap">
-  <h2>路上要记住的</h2>
-  <ul class="tips" id="tips"></ul>
-</div></section>
+      <section class="tab" id="t-tips" role="tabpanel" aria-labelledby="tb-tips" hidden>
+        <div class="blk"><h2>常用电话和网站</h2><div class="hot" id="hot"></div></div>
+        <div class="blk"><h2>路上要记住的</h2>
+          <ul class="tips" id="tips"></ul>
+        </div>
+        <div class="blk" id="faqb"><h2>锦囊 · 遇到事先看这里</h2>
+          <div class="galf" id="faqf" role="group" aria-label="按类别看"></div>
+          <div id="faq"></div>
+          <p class="note">2026年12月核对。营业时间和规则会变，现场标识优先。</p>
+        </div>
+      </section>
 
+      <section class="tab" id="t-photos" role="tabpanel" aria-labelledby="tb-photos" hidden>
+        <div class="blk" id="gallery"><h2>沿途风景</h2>
+          <div class="galf" id="galf" role="group" aria-label="按天筛选"></div>
+  <div class="gal" id="gal"></div>
+        </div>
+        <div class="blk" id="cams"><h2>摄影机位</h2>
+          <p class="note" style="margin:0 0 10px">34个机位，地图上点相机图标看详情；选中某一天时只显示当天路线附近的机位。焦段按全画幅等效给的是常见构图建议；坐标是大致位置，导航到停车点后按现场标识走。</p>
+  <div class="sheet" style="padding:4px 8px">
+  <table class="stack" id="camTbl"><thead><tr><th scope="col">机位</th><th scope="col">哪天</th><th scope="col">焦段</th><th scope="col">拍摄时机</th><th scope="col">停车后步行（单程）</th><th scope="col">偏离路线</th><th scope="col">无人机</th></tr></thead><tbody></tbody></table>
+  </div>
+  <p class="note">带①–⑮编号的来自抖音「旅拍摄影师ral」的冰岛机位笔记文案；其中⑩（高地沿途风景）不是具体机位，⑪（冰河湖往维克方向第二个停车点的大山体）信息不足没法定位。其余为常见经典机位。表里和地图弹窗里的照片是维基共享资源的开放许可照片，只作示意，不是抖音原图；看原图请点弹窗里的「看抖音原帖」。无人机规则依据 <a href="https://www.vatnajokulsthjodgardur.is/en/drone-rules">瓦特纳冰川国家公园无人机规定</a> 和 <a href="https://ust.is/english/visiting-iceland/drones-in-protected-areas/flights-in-protected-areas">冰岛自然保护区飞行规定</a>，飞前再查一次官方地图。</p>
+        </div>
+      </section>
 
-
-<section class="band led" style="padding-top:0" id="ledger"><div class="wrap">
-  <h2>公共记账</h2>
-  <p class="note" style="margin:0 0 10px">记录只存在这台手机的浏览器里，不会上传到 GitHub。大家都可以记：点「发给队友」把链接发到群里，对方打开就会把两边的记录合并，同一笔不会重复。金额按右边的汇率折成欧元结算。</p>
+      <section class="tab" id="t-tools" role="tabpanel" aria-labelledby="tb-tools" hidden>
+        <div class="blk led" id="ledger"><h2>公共记账</h2>
+          <p class="note" style="margin:0 0 10px">记录只存在这台手机的浏览器里，不会上传到 GitHub。大家都可以记：点「发给队友」把链接发到群里，对方打开就会把两边的记录合并，同一笔不会重复。金额按「成员名字和汇率」里的汇率折成欧元结算。</p>
   <div class="led-grid">
     <div class="sheet pad2">
       <h3 id="ledFormT">记一笔</h3>
@@ -468,11 +625,9 @@ tbody tr[data-i]{cursor:pointer}tbody tr[data-i]:hover{background:var(--chip)}
       <p class="note">预算是出发前估的整组10天花费，只作参考。</p>
     </div>
   </div>
-</div></section>
-
-<section class="band led" style="padding-top:0" id="notes"><div class="wrap">
-  <h2>记事本</h2>
-  <p class="note" style="margin:0 0 10px">只存在这台手机的浏览器里，不会上传到 GitHub。可以记住宿地址和入住方式、门锁密码、冰洞团集合点、租车救援电话之类。选了日期的记事会显示在当天的卡片里。点「发给队友」会把记账和记事一起发出去，链接里带着记事内容，只发给自己人。</p>
+        </div>
+        <div class="blk led" id="notes"><h2>记事本</h2>
+          <p class="note" style="margin:0 0 10px">只存在这台手机的浏览器里，不会上传到 GitHub。可以记住宿地址和入住方式、门锁密码、冰洞团集合点、租车救援电话之类。选了日期的记事会显示在当天的卡片里。点「发给队友」会把记账和记事一起发出去，链接里带着记事内容，只发给自己人。</p>
   <div class="led-grid">
     <div class="sheet pad2">
       <h3 id="noteFormT">写一条</h3>
@@ -488,32 +643,36 @@ tbody tr[data-i]{cursor:pointer}tbody tr[data-i]:hover{background:var(--chip)}
       <ul class="led-pay" id="noteList"></ul>
     </div>
   </div>
-</div></section>
-
-<section class="band" style="padding-top:0" id="prep"><div class="wrap">
-  <h2>出发前清单</h2>
-  <div class="grid2">
+        </div>
+        <div class="blk" id="prep"><h2>出发前清单</h2>
+          <div class="grid2">
     <div class="sheet pad2"><h3>预订核对</h3><ul class="check" id="chkBook"></ul></div>
     <div class="sheet pad2"><h3>装备</h3><ul class="check" id="chkGear"></ul></div>
   </div>
-</div></section>
+        </div>
+      </section>
 
-<footer class="band foot"><div class="wrap">
-  <p class="fl1">停留点右边的「导航」直接打开谷歌地图 · 手机浏览器里「添加到主屏幕」，没信号也能看。</p>
+      <footer class="foot">
+        <p class="fl1">停留点右边的「导航」直接打开谷歌地图 · 按 <kbd>/</kbd> 或右上角搜索 · 手机浏览器里「添加到主屏幕」，没信号也能看。</p>
   <p class="fl2">地图：ÍslandsDEM © Náttúrufræðistofnun（CC BY 4.0）· © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Natural Earth　照片：维基共享资源，作者见每张照片</p>
-</div></footer>
+      </footer>
+    </div>
+  </aside>
+</main>
+</div>
 
-<nav class="dock" id="dock" aria-label="翻页">
-  <button type="button" id="dPrev" aria-label="前一天">‹</button>
-  <button type="button" id="dCur" class="cur"></button>
-  <button type="button" id="dNext" aria-label="后一天">›</button>
-  <button type="button" id="dMap" class="mapbtn">地图</button>
-</nav>
+<div class="pal" id="pal" hidden>
+  <div class="palbox" role="dialog" aria-modal="true" aria-label="搜索">
+    <div class="palin"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><input id="palQ" type="search" role="combobox" aria-expanded="true" aria-controls="palR" aria-autocomplete="list" placeholder="搜地点、日期、问题：Vík、加油、退税、D5…" autocomplete="off" enterkeyhint="go"><button type="button" class="palx" id="palX" aria-label="关闭">Esc</button></div>
+    <ul id="palR" role="listbox" aria-label="搜索结果"></ul>
+    <p class="palft"><span><kbd>↑</kbd><kbd>↓</kbd> 选</span><span><kbd>Enter</kbd> 打开</span><span><kbd>/</kbd> 或 <kbd>⌘K</kbd> 搜索</span><span><kbd>←</kbd><kbd>→</kbd> 换一天</span><span><kbd>1</kbd>–<kbd>4</kbd> 切分区</span></p>
+  </div>
+</div>
 <script src="data.js"></script>
 <script>
 {
 const MAP=window.MAP;
-const VIAS={"A":[{"via":["kef","rvk"]},{"via":["rvk","thing","bruar","geysir","gullfoss","secret","hella","hvols"]},{"via":["hvols","selja","skoga","solh","dc3","dyrh","reyn","vik"]},{"via":["vik","eldh","fjadr","kirk","skaft","hof","fjall","jok","hali"]},{"via":["hali","jok","horn","stokk","hofn"]},{"via":["hofn","djupi","breid","fask","reyd","egils","vok"]},{"via":["egils","modru","hverir","grjot","dimmu","reykja","earth"]},{"via":["reykja","skutu","goda","vadla","akur","oxna","blond"]},{"via":["blond","holta","grab","borg","rvk"]},{"via":["rvk","brimk","gunnu","bridge","blue","kefl"],"alt":["rvk","borg","arnar","djupa","kirkju","grund","borg","rvk"]},{"via":["rvk","kef"]}],"B":[{"via":["hofn","jok","fjall","hof","skaft","kirk"]},{"via":["kirk","fjadr","eldh","vik"]},{"via":["vik","skoga","selja","hvols","hella","selfoss","hvera","rvk"]},{"via":["rvk","borg","arnar","djupa","kirkju","grund","borg","rvk"]},{"via":["rvk","brimk","gunnu","bridge","blue","kefl"]}]};
+const VIAS={"A":[{"via":["kef","rvk","kef","rvk"]},{"via":["rvk","thing","bruar","geysir","gullfoss","secret","hella","hvols"]},{"via":["hvols","selja","skoga","solh","dc3","dyrh","reyn","vik"]},{"via":["vik","eldh","fjadr","kirk","skaft","hof","fjall","jok","hali"]},{"via":["hali","jok","horn","stokk","hofn"]},{"via":["hofn","djupi","breid","fask","reyd","egils","vok"]},{"via":["egils","modru","hverir","grjot","dimmu","reykja","earth"]},{"via":["reykja","skutu","goda","vadla","akur","oxna","blond"]},{"via":["blond","holta","grab","borg","rvk"]},{"via":["rvk","brimk","gunnu","bridge","blue","kefl"],"alt":["rvk","borg","arnar","djupa","kirkju","grund","borg","rvk"]},{"via":["rvk","kef"]}],"B":[{"via":["hofn","jok","fjall","hof","skaft","kirk"]},{"via":["kirk","fjadr","eldh","vik"]},{"via":["vik","skoga","selja","hvols","hella","selfoss","hvera","rvk"]},{"via":["rvk","borg","arnar","djupa","kirkju","grund","borg","rvk"]},{"via":["rvk","brimk","gunnu","bridge","blue","kefl"]}]};
 const k=0.42261826174069944,L0=-24.7,A1=66.62,SX=205.75665940456508,KMU=0.5405;
 const P=(la,lo)=>[(lo-L0)*k*SX,(A1-la)*SX];
 const $=id=>document.getElementById(id);
@@ -742,14 +901,14 @@ const ROAD={ // reusable stretches of Route 1, west→east order
 const rev=a=>a.slice().reverse();
 
 const DAYS_A=[
-{d:'1/15',w:'周五',t:'抵达、提车、采购，晚上接人',stay:'雷克雅未克（Reykjavík）',km:'约100–150 km · 2 h',price:'300–450 欧元',
- stops:['kef','rvk'],
+{d:'1/15',w:'周五',t:'抵达、提车、采购，晚上接人',stay:'雷克雅未克（Reykjavík）',km:'约145 km · 2 h',price:'300–450 欧元',
+ stops:['rvk','kef','rvk'],
  path:['kef',W(64.03,-22.30),W(64.08,-22.05),'rvk'],
  tl:[['10:35前后','落地（米兰出发的申根内航班，不过边检），取行李，乘接驳车到租车门店'],['11:30–12:15','提车：拍车况，确认钉胎、油种，所有驾驶员都已列入合同'],['12:15–13:00','开到雷克雅未克（Reykjavík），约50 km'],['13:00–14:30','在雷克雅未克的Bónus或Krónan采购前几天的食材、零食和水，顺便加满油'],['14:30–18:00','入住休息，或逛市区：哈尔格林姆斯教堂（Hallgrímskirkja）、哈帕音乐厅（Harpa），16:20前后日落。也可以不进城，留在机场附近泡蓝湖（Bláa lónið），须提前订'],['18:15','出发回凯夫拉维克国际机场（Keflavíkurflugvöllur），约50 km'],['19:00前后','接晚到的伙伴，在到达厅外的短时停车场等'],['20:15前后','回雷克雅未克住处，自炊，查看第二天路况。首日不远距离追极光']]},
 {d:'1/16',w:'周六',t:'辛格维利尔（Þingvellir）、蓝色秘境瀑布（Brúarfoss）与黄金圈（Gullni hringurinn）',stay:'霍尔斯沃德吕尔（Hvolsvöllur）',km:'约220 km · 3.5–4 h',price:'250–380 欧元',
  stops:['thing','bruar','geysir','gullfoss','?secret','hvols'],
  path:['rvk',W(64.17,-21.69),W(64.215,-21.34),'thing',W(64.20,-21.03),W(64.20,-20.86),W(64.215,-20.73),'bruar','geysir','gullfoss',W(64.26,-20.25),'secret',W(64.00,-20.36),W(63.90,-20.40),'hella','hvols'],
- tl:[['09:15','从雷克雅未克（Reykjavík）出发，约45 km；10:15前后天开始亮，约11:00日出'],['10:00–11:00','辛格维利尔（Þingvellir）裂谷，天刚亮人少'],['11:00–11:45','经365号路、劳加尔湖（Laugarvatn）开往蓝色秘境瀑布（Brúarfoss），最后约3 km是砂石路'],['11:45–12:30','蓝色秘境瀑布（Brúarfoss）：停 Brúarfoss Parking（约750 ISK，用Parka付），步行约5分钟；步道结冰就戴冰爪'],['12:45–13:30','盖锡尔间歇泉区（Geysir），看斯特罗库尔间歇泉（Strokkur）喷发；午饭在对面 Geysir Center 喝羊肉汤（攻略推荐）'],['13:45–14:30','黄金瀑布（Gullfoss），只走开放的观景平台'],['午饭二选一','番茄农场 Friðheimar（Reykholt，35号路边）：午饭要提前订位，厨房每天11:30–16:00；在黄金瀑布之后去，往返多开约20 km（估算），就不去秘密温泉'],['14:45–15:45','可删：秘密温泉（Gamla laugin）（弗吕济尔（Flúðir））'],['15:45–17:00','经海拉（Hella）开往霍尔斯沃德吕尔（Hvolsvöllur），约65 km，16:20前后日落'],['17:00','入住；晚饭可在 Midgard Base Camp 餐厅']]},
+ tl:[['09:15','从雷克雅未克（Reykjavík）出发，约45 km；10:15前后天开始亮，约11:00日出'],['10:00–11:00','辛格维利尔（Þingvellir）裂谷，天刚亮人少'],['11:00–11:45','经365号路、劳加尔湖（Laugarvatn）开往蓝色秘境瀑布（Brúarfoss），最后约3 km是砂石路'],['11:45–12:30','蓝色秘境瀑布（Brúarfoss）：停 Brúarfoss Parking（约750 ISK，用Parka付），步行约5分钟；步道结冰就戴冰爪'],['12:45–13:30','盖锡尔间歇泉区（Geysir），看斯特罗库尔间歇泉（Strokkur）喷发；默认在对面 Geysir Center 吃午饭（羊肉汤）'],['13:45–14:30','黄金瀑布（Gullfoss），只走开放的观景平台'],['午饭另一选择','想吃番茄农场 Friðheimar（Reykholt，35号路边）就不在 Geysir 吃：看完黄金瀑布（Gullfoss）约14:45过去，要提前订位（厨房11:30–16:00），往返多开约20 km（估算），当天不去秘密温泉'],['14:45–15:45','可删：秘密温泉（Gamla laugin）（弗吕济尔（Flúðir））'],['15:45–17:00','经海拉（Hella）开往霍尔斯沃德吕尔（Hvolsvöllur），约65 km，16:20前后日落'],['17:00','入住；晚饭可在 Midgard Base Camp 餐厅']]},
 {d:'1/17',w:'周日',t:'塞里雅兰瀑布、斯科加瀑布、DC-3飞机残骸、黑沙滩',stay:'维克（Vík）',km:'约95 km · 1.75 h',price:'280–420 欧元',
  stops:['selja','skoga','?solh','dc3','?dyrh','reyn','vik'],
  path:['hvols',W(63.67,-20.08),'selja',W(63.57,-19.78),'skoga','solh','dc3',W(63.45,-19.25),'dyrh',W(63.43,-19.09),'reyn',W(63.42,-19.03),'vik'],
@@ -912,8 +1071,9 @@ const dstr=a=>'M'+a.map(p=>p[0]+' '+p[1]).join('L');
 const dkm=i=>rts()[i].km.at(-1);
 const highPoints=r=>r.azmax===undefined?`约${r.zmax} m`:`实线约 ${r.zmax} m<br>虚线约 ${r.azmax} m`;
 const cancelStay='启用B计划时，取消原计划1/20–1/22东部和北部的住宿。这三晚应预订可免费取消的房源。';
-const stopKm=i=>{const v=vias()[i].via,km=rts()[i].km,va=vias()[i].alt,ka=rts()[i].akm;let last=0;const o={};
-  days()[i].stops.forEach(z=>{const s=z.replace('?','');let j=v.indexOf(s,last);if(j>=0){o[s]=km[j];last=j}else if(va&&va.includes(s)){o[s]=ka[va.indexOf(s)]+'*'}});return o};
+const stopKm=i=>{const v=vias()[i].via,km=rts()[i].km,va=vias()[i].alt,ka=rts()[i].akm;let last=0;const o=[];
+  days()[i].stops.forEach((z,ix)=>{const s=z.replace('?','');let j=v.indexOf(s,last);if(j>=0){o[ix]=km[j];last=j}else if(va&&va.includes(s)){o[ix]=ka[va.indexOf(s)]+'*'}});return o};
+const isStay=(d,ix)=>{const kk=d.stops[ix].replace('?','');return kk===SK(d)&&d.stops.map(z=>z.replace('?','')).lastIndexOf(kk)===ix};
 
 function fitBox(b){const cw=box.clientWidth||1000,ch=box.clientHeight||693,ar=cw/ch;let w=b[2]-b[0],h=b[3]-b[1],cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2;if(w/h>ar)h=w/ar;else w=h*ar;return[cx-w/2,cy-h/2,w,h]}
 function targetBox(){
@@ -963,14 +1123,14 @@ function render(){
     ALERTS.forEach(([kk,kind])=>{const inn=v.via.includes(kk)||(v.alt||[]).includes(kk)||d.stops.some(z=>z.replace('?','')===kk)||(plan==='A'&&(DAYALERT[sel]||[]).includes(kk));if(!inn)return;const[x,y]=pt(kk),o=kind==='fuel'?12*s:0;M+=`<g class="mk" data-k="${kk}">${icon(kind,x+o,y-o,s*1.1)}</g>`;if(!d.stops.some(z=>z.replace('?','')===kk))labels.push([kk,x+o,y-o,mapLabel(kk),11.5,0])});
     const start=v.via[0];if(typeof start==='string'){const[x,y]=pt(start);M+=`<g class="mk" data-k="${start}"><circle cx="${x}" cy="${y}" r="${6*s}" fill="var(--land)" stroke="var(--ink)" stroke-width="${2.5*s}"/></g>`;labels.push([start,x,y,mapLabel(start,'出发 '),12,2])}
     if(CHECK[SK(d)]&&(plan==='A'||SK(d)==='hofn')){const[x,y]=pt(SK(d));M+=diamond(x-16*s,y-16*s,s,CHECK[SK(d)])}
-    d.stops.forEach(z=>{const opt=z[0]==='?',kk=opt?z.slice(1):z,[x,y]=pt(kk);
-      if(kk===SK(d)){M+=`<g class="mk" data-k="${kk}">${icon('stay',x,y,s*1.25)}</g>`;labels.push([kk,x,y,mapLabel(kk,'住 '),13,3]);return}
+    d.stops.forEach((z,ix)=>{const opt=z[0]==='?',kk=opt?z.slice(1):z,[x,y]=pt(kk);
+      if(isStay(d,ix)){M+=`<g class="mk" data-k="${kk}">${icon('stay',x,y,s*1.25)}</g>`;labels.push([kk,x,y,mapLabel(kk,'住 '),13,3]);return}
       n++;const r=10*s;M+=`<g class="mk" data-k="${kk}"><circle cx="${x}" cy="${y}" r="${r}" fill="${opt?'var(--land)':'var(--red)'}" stroke="${opt?'var(--red)':'var(--land)'}" stroke-width="${2*s}" ${opt?`stroke-dasharray="${3*s} ${2*s}"`:''}/><text x="${x}" y="${y+4.4*s}" font-size="${12.5*s}" text-anchor="middle" fill="${opt?'var(--red)':'#fff'}" font-weight="700" font-family="Barlow Condensed">${n}</text></g>`;
-      labels.push([kk,x,y,mapLabel(kk,'',opt?'（可选）':''),12,1]);
+      if(kk!==start&&kk!==SK(d))labels.push([kk,x,y,mapLabel(kk,'',opt?'（可选）':''),12,1]);
     });
   }
-  if(zoomed)supsFor(sel).forEach(s=>{const[x,y]=P(s.la,s.lo);M+=`<g class="mk" data-sup="${s.k}" aria-label="${esc(s.n)}">${supIcon(x-12*s,y+12*s,s)}</g>`});
-  if(camsOn){const cs=zoomed?camsFor(sel):CAMS,o=zoomed?13*s:0,sc=zoomed?1.15*s:.85*s;cs.forEach(c=>{const[x,y]=P(c.v[0],c.v[1]);M+=`<g class="mk cam" data-cam="${c.k}" aria-label="${esc(c.n)}">${camIcon(x+o,y-o,sc,c.st==='closed')}</g>`})}
+  if(zoomed)supsFor(sel).forEach(q=>{const[x,y]=P(q.la,q.lo);M+=`<g class="mk" data-sup="${q.k}" aria-label="${esc(q.n)}">${supIcon(x-12*s,y+12*s,s)}</g>`});
+  if(camsOn){const cs=zoomed?camsFor(sel):CAMS,o=zoomed?13*s:0,sc=zoomed?1.15*s:.85*s;let C='';cs.forEach(c=>{const[x,y]=P(c.v[0],c.v[1]);C+=`<g class="mk cam" data-cam="${c.k}" aria-label="${esc(c.n)}">${camIcon(x+o,y-o,sc,c.st==='closed')}</g>`});M=zoomed?M+C:C+M}
   $('marks').innerHTML=M;
 
   // graticule labels on the frame
@@ -1175,7 +1335,7 @@ function profileSVG(i){
   const area=`M${X(0)},${Y(0)} L${pts} L${X(Math.min(z.length-1,L)).toFixed(1)},${Y(0)} Z`;
   const tun=(r.tun||[]).map(([a,b])=>`<rect x="${X(a).toFixed(1)}" y="${t}" width="${Math.max(2,X(b)-X(a)).toFixed(1)}" height="${ih}" fill="var(--chip)"/><text x="${((X(a)+X(b))/2).toFixed(1)}" y="${t+9}" font-size="8.5" text-anchor="middle" fill="var(--mute)">隧道</text>`).join('');
   const skm=stopKm(i),D=days()[i];let n=0;
-  const mk=D.stops.map(zk=>{const opt=zk[0]==='?',kk=opt?zk.slice(1):zk,v=skm[kk];if(v===undefined||String(v).includes('*'))return '';const stay=kk===SK(D);if(!stay)n++;const x=X(+v);
+  const mk=D.stops.map((zk,ix)=>{const opt=zk[0]==='?',kk=opt?zk.slice(1):zk,v=skm[ix];if(v===undefined||String(v).includes('*'))return '';const stay=isStay(D,ix);if(!stay)n++;const x=X(+v);
     return `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${t}" y2="${t+ih}" stroke="var(--red)" stroke-width=".7" stroke-dasharray="2 2" opacity=".7"/>`+(stay?`<rect x="${(x-5).toFixed(1)}" y="${t+ih-11}" width="10" height="10" rx="1.5" fill="var(--ink)"/>`:`<circle cx="${x.toFixed(1)}" cy="${t+ih-6}" r="5.5" fill="${opt?'var(--paper)':'var(--red)'}" stroke="var(--red)"/><text x="${x.toFixed(1)}" y="${t+ih-3.2}" font-size="7.5" text-anchor="middle" fill="${opt?'var(--red)':'#fff'}" font-weight="700">${n}</text>`)}).join('');
   const step=L>300?100:L>120?50:L>40?20:10;let xt='';for(let k=0;k<=L;k+=step)xt+=`<text x="${X(k).toFixed(1)}" y="${H-6}" font-size="9" text-anchor="middle" fill="var(--mute)">${k}</text>`;
   const yt=[0,top/2,top].map(v=>`<line x1="${l}" x2="${W-rt}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)" stroke-width=".6"/><text x="${l-4}" y="${(Y(v)+3).toFixed(1)}" font-size="9" text-anchor="end" fill="var(--mute)">${v}</text>`).join('');
@@ -1230,7 +1390,7 @@ function drawCard(){
   const chk=(d.d==='1/19')?'检查点①':(plan==='A'&&d.d==='1/20')?'检查点②':(plan==='A'&&d.d==='1/22')?'检查点③':'';
   const al=ALERTS.filter(([kk])=>v.via.includes(kk)||(v.alt||[]).includes(kk)||(plan==='A'&&(DAYALERT[sel]||[]).includes(kk)));
   let n=0;const start=v.via[0];
-  const wp=[`<li><span class="km num z">0</span><span class="ic st">◦</span><span>出发 · ${esc(PL[start][0])}</span><span class="nogo"></span></li>`].concat(d.stops.map(z=>{const opt=z[0]==='?',kk=opt?z.slice(1):z,stay=kk===SK(d),km=skm[kk];
+  const wp=[`<li><span class="km num z">0</span><span class="ic st">◦</span><span>出发 · ${esc(PL[start][0])}</span><span class="nogo"></span></li>`].concat(d.stops.map((z,ix)=>{const opt=z[0]==='?',kk=opt?z.slice(1):z,stay=isStay(d,ix),km=skm[ix];
     const ic=stay?'<span class="ic s">住</span>':`<span class="ic ${opt?'o':''}">${++n}</span>`;
     const ph=PH[kk];return `<li><span class="km num">${km===undefined?'—':esc(km)}</span>${ic}<span>${ph?`<img class="th" src="photos/${kk}.jpg" alt="" width="64" height="48" loading="lazy" decoding="async">`:''}${esc(PL[kk][0])}${opt?'<span class="tag">可删</span>':''}${PL[kk][3]?`<small>${esc(PL[kk][3])}</small>`:''}${parkLine(kk)}</span>${NOGO.has(kk)?'<span class="nogo"></span>':`<a class="go" href="${gURL(kk)}" target="_blank" rel="noopener" aria-label="导航到${esc(PL[kk][0])}">导航</a>`}</li>`})).join('');
   c.innerHTML=`<div class="leghead"><div class="dno">D${sel+1}<small>${d.w}</small></div><div><div class="date">${d.d} ${d.w}${d.buf?` · ${d.buf}`:''}${chk?`<span class="tag r">${chk}</span>`:''}</div><h3>${esc(d.t.replace(/^B · /,''))}</h3></div></div>
@@ -1291,7 +1451,7 @@ function setPlan(p){
 $('pA').onclick=()=>setPlan('A');$('pB').onclick=()=>setPlan('B');
 $('days').onclick=e=>{const b=e.target.closest('button');if(b)select(+b.dataset.i)};
 $('card').onclick=e=>{const b=e.target.closest('.nav');if(!b||b.disabled)return;if(b.dataset.go)select(+b.dataset.go);else select(Math.max(-1,sel+ +b.dataset.step))};
-$('tbl').onclick=e=>{const r=e.target.closest('tr[data-i]');if(r){select(+r.dataset.i);$('mapbox').scrollIntoView({behavior:'smooth',block:'center'})}};
+$('tbl').onclick=e=>{const r=e.target.closest('tr[data-i]');if(r){select(+r.dataset.i);UI.toCard()}};
 $('zoomout').onclick=()=>{
   select(-1);
   $('days').querySelector('[data-i="-1"]').focus({preventScroll:true});
@@ -1299,7 +1459,8 @@ $('zoomout').onclick=()=>{
 $('fs').onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else{const p=box.requestFullscreen&&box.requestFullscreen();if(p&&p.catch)p.catch(()=>$('fs').remove())}}catch(e){$('fs').remove()}};
 document.addEventListener('fullscreenchange',()=>{$('fs').textContent=document.fullscreenElement?'退出全屏':'⤢ 全屏';vb=targetBox();render()});
 const hideInfo=()=>$('info').style.display='none';$('infoX').onclick=hideInfo;
-svg.addEventListener('click',e=>{if(skipMapClick){skipMapClick=false;return}const g=e.target.closest('.mk');if(!g)return;if(g.dataset.cam){showCam(g.dataset.cam);return}if(g.dataset.sup){showSup(g.dataset.sup);return}if(g.dataset.day!==undefined){select(+g.dataset.day);return}const p=PL[g.dataset.k];if(!p)return;const ph=PH[g.dataset.k];$('infoT').innerHTML=`${ph?`<img src="photos/${g.dataset.k}.jpg" alt="${esc(p[0])}" ${photoSize(g.dataset.k)} decoding="async">`:''}<b>${esc(p[0])}</b>${esc(p[3]||'')}${PARK[g.dataset.k]?`<span class="camd"><span>停车：${esc(PARK[g.dataset.k].f)}</span><span>厕所：${esc(PARK[g.dataset.k].w)}</span></span>`:''}${ph?`<span class="credit">${credit(ph)}</span>`:''}`;$('info').style.display='block'});
+function showPlace(k){const p=PL[k];if(!p)return;const ph=PH[k];$('infoT').innerHTML=`${ph?`<img src="photos/${k}.jpg" alt="${esc(p[0])}" ${photoSize(k)} decoding="async">`:''}<b>${esc(p[0])}</b>${esc(p[3]||'')}${PARK[k]?`<span class="camd"><span>停车：${esc(PARK[k].f)}</span><span>厕所：${esc(PARK[k].w)}</span></span>`:''}${ph?`<span class="credit">${credit(ph)}</span>`:''}`;$('info').style.display='block'}
+svg.addEventListener('click',e=>{if(skipMapClick){skipMapClick=false;return}const g=e.target.closest('.mk');if(!g)return;if(g.dataset.cam){showCam(g.dataset.cam);return}if(g.dataset.sup){showSup(g.dataset.sup);return}if(g.dataset.day!==undefined){select(+g.dataset.day);return}showPlace(g.dataset.k)});
 document.addEventListener('keydown',e=>{
   if(!e.target.closest('#days button,#card .nav'))return;
   if(e.key==='ArrowRight'&&sel<days().length-1){e.preventDefault();select(sel+1)}
@@ -1371,7 +1532,7 @@ $('gal').onclick=e=>{
   if(!b)return;
   select(+b.dataset.day);
   $('days').querySelector(`[data-i="${sel}"]`)?.focus({preventScroll:true});
-  $('mapbox').scrollIntoView({behavior:'smooth',block:'center'});
+  UI.toMap();
 };
 
 const BOOK=['航班已定：15日约10:35落地（一位伙伴约19:00落地），25日17:30起飞；15日晚和23–24日晚住雷克雅未克（Reykjavík）','订7座4x4（15日取、25日还），全险，加入所有驾驶员','持中国驾照者办好公证翻译件','先订1/18冰河湖附近和1/21米湖（Mývatn）的住宿','1/20–1/22的住宿全部选可免费取消','订1/19的冰川徒步加冰洞组合团（5–6小时，10–4月开），看清集合地点和取消条款','买含航班延误和行程取消的旅行保险','出发前在 safetravel.is 登记行程，下载离线地图'];
@@ -1381,30 +1542,291 @@ function drawChecks(){let st={};try{st=JSON.parse(localStorage.getItem('ice-chk'
   $('chkBook').innerHTML=BOOK.map((t,i)=>li('b'+i,t)).join('');$('chkGear').innerHTML=GEAR.map((t,i)=>li('g'+i,t)).join('')}
 document.addEventListener('change',e=>{const c=e.target.closest('[data-c]');if(!c)return;let st={};try{st=JSON.parse(localStorage.getItem('ice-chk')||'{}')}catch(_){}st[c.dataset.c]=c.checked;try{localStorage.setItem('ice-chk',JSON.stringify(st))}catch(_){}});
 function drawToday(){const t=tripDay(),el=$('today');
-  if(t<0){el.innerHTML=`<span>还有 <b class="num" style="font-size:18px">${-t}</b> 天出发 · 1月15日凯夫拉维克机场（KEF）落地</span>`}
-  else if(t<=10){el.innerHTML=`<button type="button" id="goToday">今天 · 第${t+1}天 ${days()[t].d}</button>`;$('goToday').onclick=()=>{select(t);$('mapbox').scrollIntoView({behavior:'smooth',block:'start'})}}
+  if(t<0){el.innerHTML=`<span>还有 <b class="num" style="font-size:18px">${-t}</b> 天出发<small> · 1月15日凯夫拉维克机场（KEF）落地</small></span>`}
+  else if(t<=10){el.innerHTML=`<button type="button" id="goToday">今天 · 第${t+1}天 ${days()[t].d}</button>`;$('goToday').onclick=()=>{select(t);UI.toMap()}}
   else el.innerHTML=''}
 function drawDock(){const D=days(),d=D[sel];$('dPrev').disabled=sel<0;$('dNext').disabled=sel>=D.length-1;
   $('dCur').innerHTML=d?`D${sel+1} ${d.d}<small>${esc((mapNames[SK(d)]||[d.stay])[0]||d.stay)}</small>`:'全程总览<small>点 › 看第1天</small>'}
-$('dPrev').onclick=()=>{if(sel>-1){select(sel-1);$('card').scrollIntoView({behavior:'smooth',block:'start'})}};
-$('dNext').onclick=()=>{if(sel<days().length-1){select(sel+1);$('card').scrollIntoView({behavior:'smooth',block:'start'})}};
-$('dCur').onclick=()=>$('card').scrollIntoView({behavior:'smooth',block:'start'});
-$('dMap').onclick=()=>$('mapbox').scrollIntoView({behavior:'smooth',block:'start'});
+$('dPrev').onclick=()=>{if(sel>-1){select(sel-1);UI.toCard(true)}};
+$('dNext').onclick=()=>{if(sel<days().length-1){select(sel+1);UI.toCard(true)}};
+$('dCur').onclick=()=>UI.toCard();
+$('dMap').onclick=()=>UI.toMap(true);
 let saved='';try{saved=localStorage.getItem('ice-rb')||''}catch(e){}
 const td=tripDay();if(fromHash()){}else if(td>=0&&td<=10){plan='A';sel=td}else if(saved){plan=saved[0]==='B'?'B':'A';const n=parseInt(saved.slice(1),10);sel=isNaN(n)?-1:Math.max(-1,Math.min(n,days().length-1))}
 $('pA').setAttribute('aria-pressed',plan==='A');$('pB').setAttribute('aria-pressed',plan==='B');
 $('camBtn').setAttribute('aria-pressed',camsOn);
 $('camBtn').onclick=()=>{camsOn=!camsOn;try{localStorage.setItem('ice-cams',camsOn?'1':'0')}catch(e){}$('camBtn').setAttribute('aria-pressed',camsOn);if(!camsOn)hideInfo();render()};
-$('camTbl').onclick=e=>{const r=e.target.closest('tr[data-c]');if(!r)return;const c=CAMS.find(z=>z.k===r.dataset.c);if(!c)return;if(!camsOn){camsOn=true;$('camBtn').setAttribute('aria-pressed',true)}if(c.day>=0&&!(plan==='B'&&c.day>=5&&c.day<=9))select(c.day);else render();showCam(c.k);$('mapbox').scrollIntoView({behavior:'smooth',block:'center'})};
+$('camTbl').onclick=e=>{const r=e.target.closest('tr[data-c]');if(!r)return;const c=CAMS.find(z=>z.k===r.dataset.c);if(!c)return;if(!camsOn){camsOn=true;$('camBtn').setAttribute('aria-pressed',true)}if(c.day>=0&&!(plan==='B'&&c.day>=5&&c.day<=9))select(c.day);else render();showCam(c.k);UI.toMap()};
 drawStrip();drawCard();drawTable();drawCams();drawGal();drawChecks();drawToday();drawDock();vb=targetBox();syncMapControls();render();
-// keep the map in view beside a long day card, when the map and day strip fit the window
-const stick=()=>{const m=document.querySelector('.main'),s=document.querySelector('.mapsheet');if(m&&s)m.classList.toggle('stick',s.offsetHeight+24<=innerHeight)};
-stick();addEventListener('resize',stick);
 if(/github\.io$/.test(location.hostname)&&'serviceWorker' in navigator){
   try{const l=document.createElement('link');l.rel='manifest';l.href='manifest.json';document.head.appendChild(l);
     navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }else{const o=$('offlineTip');if(o)o.textContent='离线使用请打开 GitHub 上的网页版本，在手机浏览器里完整打开一次后「添加到主屏幕」。'}
 
+
+// ===== v4: tabs, bottom sheet, search palette, 锦囊, theme, shortcuts =====
+(()=>{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const root=document.documentElement,panel=$('panel'),pbody=$('pbody'),head=$('sheetHead'),bar=$('bar');
+const mq=matchMedia('(max-width:1000px)'),mobile=()=>mq.matches;
+const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const store=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},load=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+
+/* ---------- colour theme: auto → dark → light ---------- */
+const TH=['auto','dark','light'],THL={auto:'跟随系统',dark:'深色',light:'浅色'};
+let theme=load('ice-theme')||'auto';if(!TH.includes(theme))theme='auto';
+function applyTheme(){if(theme==='auto')delete root.dataset.theme;else root.dataset.theme=theme;const b=$('themeBtn');b.dataset.t=theme;b.title='配色：'+THL[theme]+'（点一下切换）';b.setAttribute('aria-label',b.title)}
+function cycleTheme(){theme=TH[(TH.indexOf(theme)+1)%TH.length];store('ice-theme',theme);applyTheme()}
+$('themeBtn').onclick=cycleTheme;applyTheme();
+
+/* ---------- tabs ---------- */
+const TABS=['trip','tips','photos','tools'],scrollMem={};
+let tab='trip';
+function setTab(t,focus){
+  if(!TABS.includes(t))return;
+  if(t!==tab)scrollMem[tab]=pbody.scrollTop;
+  const changed=t!==tab;tab=t;
+  TABS.forEach(x=>{$('t-'+x).hidden=x!==t;const b=$('tb-'+x);b.setAttribute('aria-selected',x===t);b.tabIndex=x===t?0:-1});
+  if(changed)pbody.scrollTop=scrollMem[t]||0;
+  if(focus)$('tb-'+t).focus();
+  try{sessionStorage.setItem('ice-tab',t)}catch(e){}
+}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(!b)return;const t=b.id.slice(3);
+  if(t===tab&&!(mobile()&&snap==='peek'))pbody.scrollTo({top:0,behavior:reduced()?'auto':'smooth'});setTab(t);if(mobile()&&snap==='peek')setSnap('half')});
+document.querySelector('.tabs').addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();e.stopPropagation();setTab(TABS[(TABS.indexOf(tab)+d+TABS.length)%TABS.length],true)});
+
+/* ---------- bottom sheet (phones) ---------- */
+let snap='peek';
+const dims=()=>{const H=panel.offsetHeight,pk=head.offsetHeight;return{H,peek:pk,half:Math.min(H,Math.max(pk+180,Math.round(innerHeight*.5))),full:H}};
+function offsetNow(){const m=new DOMMatrixReadOnly(getComputedStyle(panel).transform);return m.m42||0}
+function setSnap(s){
+  if(!mobile())return;snap=s;const d=dims(),vis=d[s],off=Math.max(0,d.H-vis);
+  panel.style.transform=`translateY(${off}px)`;panel.dataset.snap=s;
+  pbody.style.paddingBottom=(off+28)+'px';
+  root.style.setProperty('--mapB',Math.min(vis,d.half)-6+'px');
+  $('grab').setAttribute('aria-label',s==='full'?'收起':'展开');
+}
+function layout(){
+  root.style.setProperty('--barH',bar.offsetHeight+'px');
+  const strip=$('days');
+  if(mobile()){if(strip.parentNode!==$('dslot'))$('dslot').appendChild(strip);setSnap(snap);centerChip()}
+  else{if(strip.parentNode!==$('mapcol'))$('mapcol').appendChild(strip);panel.style.transform='';pbody.style.paddingBottom='';root.style.removeProperty('--mapB');delete panel.dataset.snap}
+}
+function centerChip(){const s=$('days'),b=s&&s.querySelector('[aria-pressed=true]');if(!b||!mobile())return;s.scrollTo({left:b.offsetLeft-(s.clientWidth-b.offsetWidth)/2,behavior:reduced()?'auto':'smooth'})}
+let dr=null,justDragged=false;
+head.addEventListener('pointerdown',e=>{if(!mobile()||e.button>0)return;dr={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),base:offsetNow(),on:false,hist:[]}});
+head.addEventListener('pointermove',e=>{
+  if(!dr||e.pointerId!==dr.id)return;const dy=e.clientY-dr.y,dx=e.clientX-dr.x;
+  if(!dr.on){if(Math.abs(dy)<8||Math.abs(dy)<Math.abs(dx))return;dr.on=true;try{head.setPointerCapture(e.pointerId)}catch(_){}panel.classList.add('dragging')}
+  const d=dims(),off=Math.min(d.H-d.peek,Math.max(0,dr.base+dy));panel.style.transform=`translateY(${off}px)`;
+  dr.hist.push([performance.now(),off]);if(dr.hist.length>6)dr.hist.shift();e.preventDefault()});
+function endSheet(e){
+  if(!dr||(e&&e.pointerId!==dr.id))return;const was=dr;dr=null;if(!was.on)return;
+  panel.classList.remove('dragging');justDragged=true;setTimeout(()=>justDragged=false,60);
+  const d=dims(),off=offsetNow(),vis=d.H-off,h=was.hist,v=h.length>1?(h[h.length-1][1]-h[0][1])/Math.max(1,h[h.length-1][0]-h[0][0]):0;
+  const order=['peek','half','full'];let best=order.reduce((a,b)=>Math.abs(d[b]-vis)<Math.abs(d[a]-vis)?b:a);
+  if(Math.abs(v)>.45){const cur=order.reduce((a,b)=>d[b]<=vis+1?b:a,'peek');best=v>0?order[Math.max(0,order.indexOf(cur)-(d[cur]<vis-1?0:1))]:order[Math.min(2,order.indexOf(cur)+1)]}
+  setSnap(best)}
+head.addEventListener('pointerup',endSheet);head.addEventListener('pointercancel',endSheet);head.addEventListener('lostpointercapture',e=>{if(e.target===head)endSheet(e)});
+head.addEventListener('click',e=>{if(justDragged){e.stopPropagation();e.preventDefault()}},true);
+$('grab').onclick=()=>setSnap(snap==='peek'?'half':snap==='half'?'full':'half');
+mq.addEventListener('change',layout);
+addEventListener('resize',()=>{clearTimeout(layout.t);layout.t=setTimeout(layout,80)});
+// keep the selected day chip in view
+new MutationObserver(centerChip).observe($('days'),{childList:true});
+
+/* ---------- reveal helpers used by the rest of the page ---------- */
+function scrollToEl(el,flash){
+  requestAnimationFrame(()=>{const top=el.getBoundingClientRect().top-pbody.getBoundingClientRect().top+pbody.scrollTop-8;
+    pbody.scrollTo({top:Math.max(0,top),behavior:reduced()?'auto':'smooth'});
+    if(flash){el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}})}
+function reveal(el,flash){if(!el)return;const t=el.closest('.tab');if(t)setTab(t.id.slice(2));if(mobile()&&snap==='peek')setSnap('half');scrollToEl(el,flash)}
+window.UI={
+  tab:setTab,reveal,
+  toMap(collapse){if(!mobile())return;if(collapse)setSnap('peek');else if(snap==='full')setSnap('half')},
+  toCard(soft){setTab('trip');if(mobile()&&snap==='peek'){if(soft)return;setSnap('half')}scrollToEl($('card'))}
+};
+
+/* ---------- 锦囊 (verified Dec 2026) ---------- */
+const A=(h,t)=>`<a href="${h}" target="_blank" rel="noopener">${t}</a>`;
+const T=(n,t)=>`<a href="tel:${n}">${t||n}</a>`;
+const B=(act,t)=>`<button type="button" class="fqb" data-act="${act}">${t}</button>`;
+const FAQ=[
+ {c:'紧急',col:'var(--red)',kw:'急救 报警 救援 事故 受伤 求助 sos',items:[
+  ['sos','有人受伤、出车祸、被困在路上',`<p>直接打 ${T('112')}（免费，可说英语）。手机装 <b>112 Iceland</b> App，紧急时一键发定位。</p><p>被困车里：留在车上别徒步走开，开双闪；车被雪埋时把排气管周围的雪清掉，防一氧化碳。</p>`],
+  ['sick','生病了，但不算急救',`<p>打 ${T('+3545131700','1700')}（外国号码拨 +354 513 1700），24小时护士电话，会告诉你去最近哪家诊所（Heilsugæsla）。也可以用 ${A('https://heilsuvera.is/en/travel-information','Heilsuvera')} 网页聊天，每天 8:00–22:00。</p>`],
+  ['med','买药',`<p>药店叫 <b>Apótek</b>（如 Lyfja），冰岛没有24小时药店。感冒、肠胃、晕车、止痛的常用药从家带够。</p>`],
+  ['hosp','医院在哪',`<p>有急诊的大医院：雷克雅未克 Landspítali（Fossvogur）、赛尔福斯（Selfoss）、阿克雷里（Akureyri）、凯夫拉维克（Reykjanesbær）。南岸和东部小镇只有诊所，先打 1700 问。</p>`],
+  ['break','车坏了、爆胎、电瓶没电',`<p>打租车合同上的24小时救援电话（取车时就存进「记事本」）。车挪到路肩外，开双闪，人离开车道站到护栏外。</p>${B('notes','打开记事本')}`]]},
+ {c:'开车',col:'var(--ink)',kw:'驾驶 规则 限速 交规 罚款',items:[
+  ['speed','限速多少',`<ul><li>铺装公路 <b>90</b> km/h，砂石路 <b>80</b>，城镇一般 <b>50</b>，以路牌为准。</li><li>测速相机很多，罚单很贵，租车公司会转给你。</li></ul>`],
+  ['bridge','单车道桥（Einbreið brú）怎么过',`<p>离桥更近的车先过，对面已上桥就停在桥头等。桥前提前减速到约 50。</p>`],
+  ['round','环岛（转盘）',`<p>双车道环岛里，<b>内圈车出环岛时有优先权</b>，外圈要让。</p>`],
+  ['rules','其他容易忽略的规定',`<ul><li>白天也要开大灯。</li><li>红灯不能右转。</li><li>开车打电话必须免提。</li><li>酒驾标准 0.02%，等于开车就别喝。</li></ul>`],
+  ['stop','想停下拍照或看极光',`<p>只在停车场或路边专门的停车区停，<b>绝对别停在车道上</b>，冬天能见度低，后车反应不过来。停下开双闪。</p>`],
+  ['wind','大风天停车、开车门',`<ul><li>车头朝风停，开门时双手扶住门，等风小一点再开。</li><li>风把车门吹坏，很多租车公司的保险不赔（看合同）。</li><li>风超过 20 m/s 很危险，超过 25 m/s 别上路。</li></ul>`],
+  ['ice','冰雪路面',`<p>我们是钉胎四驱，但四驱只帮起步，不帮刹车。提前减速、别急刹急打方向、跟车距离拉到平时的两三倍。看到路面发亮（黑冰）更要慢。</p>`],
+  ['signs','路牌上的冰岛语',`<ul><li><b>Lokað</b> 封闭　<b>Ófært</b> 不可通行</li><li><b>Hálka</b> 结冰　<b>Hálkublettir</b> 有冰斑</li><li><b>Einbreið brú</b> 单车道桥</li><li><b>Blindhæð</b> 坡顶看不见对面</li><li><b>Malbik endar</b> 铺装路结束</li><li><b>Óveður</b> 暴风</li></ul>`]]},
+ {c:'路况和封路',col:'#d98b00',kw:'封路 路况 天气 预警 umferdin road 颜色 b计划 检查点',items:[
+  ['colors','路况网 umferdin.is 的颜色',`<ul><li><b style="color:#2f8653">绿</b> 畅通（Greiðfært）</li><li><b style="color:#5aa9d6">浅蓝</b> 有冰斑（Hálkublettir）</li><li><b style="color:#2a5d9f">深蓝</b> 路滑（Hált）</li><li><b style="color:var(--red)">红</b> 不可通行 / 封路（Ófært）</li></ul><p>其他颜色看网站图例。人工更新时间约 7:00–22:00，夜里路况不更新。也可以打路况电话 ${T('1777')}（外国卡拨不通就看网站）。</p>${A('https://umferdin.is/en','打开 umferdin.is')}`],
+  ['warn','天气预警怎么看',`<p>${A('https://en.vedur.is/weather/warnings/','vedur.is 预警')}分黄、橙、红三级。目的地或山口有<b>橙色以上</b>，就不上山口和高原，按检查点改计划。</p>`],
+  ['closed','路封了怎么办',`<ul><li>不要绕过封路栏杆：违法，出事保险基本不赔。</li><li>就近找加油站或小镇等，路况网会写预计重开时间。</li><li>东部或北部长时间封：赫本（Höfn）走B计划。</li></ul>${B('checks','看三个检查点')}${B('planB','切到B计划')}`],
+  ['safetravel','出发前要不要报备',`<p>可以在 ${A('https://safetravel.is','safetravel.is')} 留一份行程（travel plan），同时看那里的警报：落石、雪崩、火山。</p>`],
+  ['offline','没信号怎么办',`<p>环岛公路沿线信号大多不错，山口和峡湾有盲区。出发前在谷歌地图下载冰岛离线区域；本页手机上「添加到主屏幕」后离线也能看（GitHub 版）。</p>`]]},
+ {c:'加油',col:'#2f8653',kw:'油 加油站 pin 油卡 柴油 汽油 n1 orkan olis',items:[
+  ['pump','自助加油怎么操作',`<p>多数加油站是自助，要<b>带PIN码的银行卡</b>：插卡 → 输PIN → 选最高金额 → 加油。只按实际加的扣钱，预授权会退回。</p>`],
+  ['nopin','卡没有PIN、刷不了',`<p>在有人的 N1、Orkan、Olís 店里买预付油卡备用；或者用不带 Sjálfsafgreiðsla（自助）标的油枪，加完进店付钱。</p>`],
+  ['fueltype','加哪种油',`<p><b>Bensín</b> 是汽油（95），<b>Dísel</b> 是柴油。取车时看油箱盖并写进记事本；不要只认油枪颜色。加错了别发动，打救援。</p>`],
+  ['where','哪里必须加满',`<p>地图上绿色「补」图标和每天卡片里都有。关键三次：1/18 教堂镇（Kirkjubæjarklaustur）、1/20 都皮沃古尔（Djúpivogur）、1/21 埃伊尔斯塔济（Egilsstaðir），之后约 113 km 没加油站。</p>`]]},
+ {c:'钱和手机',col:'#6d55c4',kw:'钱 现金 刷卡 小费 退税 tax free 漫游 esim 插头 充电 停车 parka 收费',items:[
+  ['cash','要不要现金、给不给小费',`<p>几乎处处能刷卡（包括厕所和停车），基本不用换现金。冰岛<b>不用给小费</b>。</p>`],
+  ['park','停车费怎么付',`<p>很多景点停车场扫码或用 <b>Parka</b> App 付（蓝色秘境瀑布只能用 Parka），出发前装好并绑卡。每天卡片里有当天停车费合计。</p>`],
+  ['toll','两处收费',`<p>瓦兹拉山隧道（Vaðlaheiðargöng）和霍纳峡湾（Hornafjörður）新桥要网上付，见「路上要记住的」。</p>`],
+  ['taxfree','退税',`<p>同一家店同一天单张小票满 <b>12,000 ISK</b> 可退：结账要 Tax Free 单；离境时在凯夫拉维克机场<b>托运行李前</b>拿单、小票和东西去盖章退税。</p>`],
+  ['sim','手机流量',`<p>欧盟/欧洲经济区的手机卡在冰岛<b>和在本国一样收费</b>（Roam like at home）。其他地区的卡漫游很贵，买冰岛或欧洲 eSIM。</p>`],
+  ['plug','插头和电压',`<p>C/F 型两圆脚，230 V，跟欧洲大陆一样。车上用点烟器车充。</p>`]]},
+ {c:'吃喝采购',col:'#c99a2e',kw:'超市 吃饭 买酒 酒 啤酒 水 厕所 bonus kronan netto vinbudin',items:[
+  ['alc','在哪买酒',`<p>只有国营酒类专卖店 <b>Vínbúðin</b> 卖酒，超市里的啤酒都是低度（2.25% 以下）。多数店 11:00–18:00 左右，<b>周日关门</b>。我们的 <b>1/17、1/24 是周日</b>，要喝在 1/15–16 买好。</p>`],
+  ['shop','超市',`<p>Bónus 最便宜但关门早，Krónan、Nettó 营业时间长些。小镇超市可能早关，进镇先补给。加油站有热狗、汉堡等热食，是路上吃饭的主力。</p>`],
+  ['water','自来水能喝吗',`<p>能，冷水直接喝，水质很好，买瓶装水没必要。热水有点硫磺味是地热水，正常。</p>`],
+  ['wc','厕所',`<p>加油站、游客中心、餐厅最靠谱。部分景点厕所收费（刷卡）。有些路段很久没有厕所，每天卡片的停留点下面写了有没有厕所。</p>`]]},
+ {c:'温泉',col:'#2a6f97',kw:'温泉 泡澡 泳衣 洗澡 蓝湖 lagoon',items:[
+  ['bath','泡温泉的规矩',`<ul><li>进更衣室先脱鞋。</li><li><b>不穿泳衣、用肥皂洗干净</b>再穿泳衣下水，工作人员会看。</li><li>手机放储物柜，更衣室不拍照。</li><li>回更衣室前先擦干身体。</li></ul>`],
+  ['wild','野温泉',`<p>没有设施的野温泉不用先洗，但别用肥皂洗发水，别留垃圾。</p>`],
+  ['blue','蓝湖还开吗',`<p>蓝湖（Bláa lónið）旁边的雷克雅内斯半岛火山活动频繁。截至2026年11月开放，但可能临时关闭。去之前当天看 ${A('https://www.bluelagoon.com','bluelagoon.com')} 和 ${A('https://safetravel.is','safetravel.is')}。</p>`]]},
+ {c:'天气和极光',col:'#1f7a6e',kw:'极光 aurora 天气 云 白天 日出 日落 穿 衣服 冰爪 冰川 冰洞',items:[
+  ['aurora','今晚能看极光吗',`<p>先看云：${A('https://en.vedur.is/weather/forecasts/aurora/','vedur.is 极光页')}的云量图，<b>晴天比 Kp 指数重要</b>。要天黑、晴、远离镇上灯光。1/22 满月前后天空偏亮。每天卡片里有当晚极光机会（出发前16天起显示）。</p>`],
+  ['daylight','白天有多长',`<p>1月中旬雷克雅未克约 11:00 日出、16:20 日落，北部更短。景点放在 10:00–16:30，山口白天过。</p>`],
+  ['wear','穿什么',`<p>三层：保暖内衣 + 羽绒/抓绒 + 防水冲锋衣裤，帽子手套。停车场和步道常结冰，<b>下车就穿简易冰爪</b>。</p>`],
+  ['glacier','冰川徒步和冰洞',`<p>只跟持证向导的团去，自己别上冰川。团会根据天气取消或改期，按团的通知走。</p>`]]},
+ {c:'租车和保险',col:'#5e6f75',kw:'租车 保险 还车 取车 车损 砂石 沙尘 gp saap',items:[
+  ['pickup','取车时做什么',`<ul><li>绕车录一圈视频：车身、挡风玻璃、轮胎、底盘。</li><li>确认钉胎、油种、所有司机都写进合同。</li><li>救援电话存进记事本。</li></ul>`],
+  ['ins','保险管什么',`<ul><li>砂石险（GP）：飞石打坏玻璃和车漆。</li><li>沙尘险（SAAP）：南岸沙暴、火山灰。</li><li>风吹坏车门：很多家不赔。</li><li>涉水、开F路：任何险都不赔，F路冬季也封。</li></ul>`],
+  ['return','还车',`<p>1/25 在机场附近加满油再还，留够时间拍照验车，17:30 的航班别压线。</p>`]]}
+];
+const strip=h=>h.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+let faqCat=-1;
+function drawFaq(){
+  $('faqf').innerHTML=`<button type="button" data-f="-1" aria-pressed="${faqCat<0}">全部</button>`+FAQ.map((c,i)=>`<button type="button" data-f="${i}" aria-pressed="${faqCat===i}">${c.c}</button>`).join('');
+  $('faq').innerHTML=FAQ.map((c,i)=>faqCat>=0&&faqCat!==i?'':`<h3 class="fqc"><i style="background:${c.col}"></i>${c.c}</h3>`+c.items.map(([id,q,a])=>`<details class="fq" id="faq-${id}"><summary>${esc(q)}</summary><div class="fa">${a}</div></details>`).join('')).join('');
+}
+$('faqf').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;faqCat=+b.dataset.f;drawFaq()};
+function openFaq(id){if(!$('faq-'+id)){faqCat=-1;drawFaq()}const el=$('faq-'+id);el.open=true;reveal(el,true)}
+document.addEventListener('click',e=>{const b=e.target.closest('.fqb');if(!b)return;const a=b.dataset.act;
+  if(a==='planB'){setPlan('B');select(5);UI.toCard()}else if(a==='checks')reveal($('checks'),true);else if(a==='notes'){reveal($('notes'),true)}});
+$('hot').innerHTML=[
+ ['sos','tel:112','112','急救 · 报警 · 救援'],['tel','tel:+3545131700','1700','看病咨询 · 24小时'],['tel','tel:1777','1777','路况电话'],
+ ['','https://umferdin.is/en','路况地图','umferdin.is'],['','https://en.vedur.is/weather/warnings/','天气预警','vedur.is'],['','https://en.vedur.is/weather/forecasts/aurora/','极光云量','vedur.is'],
+ ['','https://safetravel.is','安全警报','safetravel.is'],['','https://heilsuvera.is/en/travel-information','医疗聊天','heilsuvera.is']
+].map(([c,h,b,s])=>`<a class="${c}" href="${h}"${h.startsWith('http')?' target="_blank" rel="noopener"':''}><b>${b}</b><span>${s}</span></a>`).join('');
+drawFaq();
+
+/* ---------- legend toggle ---------- */
+function setLegend(on){$('legend').hidden=!on;$('legBtn').setAttribute('aria-expanded',on);store('ice-leg',on?'1':'0')}
+$('legBtn').onclick=()=>setLegend($('legend').hidden);
+setLegend(load('ice-leg')==='1');
+
+/* ---------- search palette ---------- */
+const fold=s=>String(s).toLowerCase().replace(/þ/g,'th').replace(/ð/g,'d').replace(/æ/g,'ae').normalize('NFD').replace(/[̀-ͯ]/g,'');
+function flyTo(t){cancelAnimationFrame(anim);manualView=true;const from=vb.slice(),t0=performance.now(),dur=reduced()?0:560;syncMapControls();
+  const step=n=>{const p=dur?Math.min(1,(n-t0)/dur):1,e=1-(1-p)**3;vb=from.map((v,j)=>v+(t[j]-v)*e);render();if(p<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
+const near=(x,y,w=150)=>fitBox([x-w/2,y-w*.35,x+w/2,y+w*.35]);
+function dayOfPlace(k){const D=days();let i=D.findIndex(d=>d.stops.some(z=>z.replace('?','')===k)||SK(d)===k);if(i<0)i=vias().findIndex(v=>v.via.includes(k)||(v.alt||[]).includes(k));return i}
+function goPlace(k){const i=dayOfPlace(k);if(i>=0){if(i!==sel)select(i)}else{if(sel!==-1)select(-1);const[x,y]=pt(k);flyTo(near(x,y))}showPlace(k);UI.toMap()}
+function goCam(c){if(!camsOn){camsOn=true;$('camBtn').setAttribute('aria-pressed',true)}if(c.day>=0&&!(plan==='B'&&c.day>=5&&c.day<=9)){if(c.day!==sel)select(c.day);else render()}else{render();const[x,y]=P(c.v[0],c.v[1]);flyTo(near(x,y))}showCam(c.k);UI.toMap()}
+function goSup(s){const i=days().findIndex((_,j)=>supsFor(j).some(z=>z.k===s.k));if(i>=0){if(i!==sel)select(i)}else{const[x,y]=P(s.la,s.lo);flyTo(near(x,y))}showSup(s.k);UI.toMap()}
+const focusIn=id=>setTimeout(()=>{const el=$(id);if(el)el.focus({preventScroll:true})},350);
+function tools(){const t=tripDay();return[
+  t>=0&&t<=10?['今天 · 第'+(t+1)+'天','跳到今天的路线',()=>{setPlan('A');select(t);UI.toCard()},'today 今天']:null,
+  ['全程总览','整条环岛路线',()=>{select(-1);UI.toMap()},'全程 总览 overview all'],
+  ['B计划 · 赫本折返','东部或北部封路时用',()=>{setPlan('B');select(5);UI.toCard()},'b计划 备选 折返 plan b 封路'],
+  ['原计划','逆时针环岛',()=>{setPlan('A');UI.toCard()},'原计划 a计划 plan a'],
+  ['三个检查点','1/19 赫本、1/20 埃伊尔斯塔济、1/22',()=>reveal($('checks'),true),'检查点 决策 checkpoint'],
+  ['每日路线总表','11天一览：公里、海拔、住宿、价格',()=>reveal($('table'),true),'总表 表格 一览 住宿 价格 table'],
+  ['记一笔账','公共记账，谁该给谁多少',()=>{reveal($('ledger'));focusIn('ledT')},'记账 账 花费 钱 ledger 转账 结算'],
+  ['记事本','住宿地址、门锁密码、救援电话',()=>{reveal($('notes'));focusIn('noteT')},'记事 笔记 备忘 密码 notes'],
+  ['出发前清单','预订核对、装备',()=>reveal($('prep'),true),'清单 装备 预订 行李 checklist'],
+  ['沿途风景','25个景点照片',()=>reveal($('gallery')),'照片 风景 图片 photo'],
+  ['摄影机位','34个机位、焦段、时机',()=>reveal($('cams')),'机位 摄影 拍照 焦段 camera'],
+  ['锦囊 · 常见问题','开车、加油、温泉、退税…',()=>reveal($('faqb')),'锦囊 问题 faq 攻略'],
+  ['切换深色/浅色','现在：'+THL[theme],cycleTheme,'深色 夜间 暗色 浅色 dark light theme'],
+  ['全屏地图','',()=>$('fs').click(),'全屏 fullscreen'],
+  ['显示/隐藏机位图标','',()=>$('camBtn').click(),'机位 图标 显示 隐藏'],
+  ['地图图例','',()=>setLegend($('legend').hidden),'图例 legend 符号']
+ ].filter(Boolean).map(([t,s,run,h])=>({k:'功能',c:'',t,s,h,run}))}
+function index(){
+  const I=tools(),D=days();
+  D.forEach((d,i)=>{const names=d.stops.map(z=>{const k=z.replace('?','');return (PL[k]?PL[k][0]:'')+' '+(mapNames[k]?mapNames[k].join(' '):'')}).join(' ');
+    I.push({k:'日程',c:'k-day',t:`D${i+1} · ${d.d} ${d.w} · ${d.t.replace(/^B · /,'')}`,s:'住 '+d.stay+(d.km?' · '+d.km:''),h:`d${i+1} 第${i+1}天 ${d.stay} ${names}`,run:()=>{select(i);UI.toCard()}})});
+  const seen=new Set();Object.keys(PL).forEach(k=>{const p=PL[k],n=mapNames[k];if(seen.has(p[0]))return;seen.add(p[0]);I.push({k:'地点',c:'',t:n?`${n[0]} ${n[1]}`:p[0],s:p[3]||'',h:p[0]+' '+k,run:()=>goPlace(k)})});
+  SUP.forEach(s=>I.push({k:'加油补给',c:'',t:s.n,s:'加油：'+s.fuel+'；超市：'+s.shop,h:'加油 油 超市 补给',run:()=>goSup(s)}));
+  CAMS.forEach(c=>I.push({k:'机位',c:'',t:c.n,s:camDay(c)+' · '+c.lens,h:'机位 拍照 '+(c.dy||''),run:()=>goCam(c)}));
+  FAQ.forEach(c=>c.items.forEach(([id,q,a])=>I.push({k:'锦囊',c:'k-faq',t:q,s:strip(a),h:c.c+' '+c.kw,run:()=>openFaq(id)})));
+  let ns=[];try{ns=JSON.parse(localStorage.getItem('ice-notes')||'[]').filter(n=>n&&!n.x)}catch(e){}
+  ns.forEach(n=>I.push({k:'记事',c:'',t:n.t.split('\n')[0].slice(0,60),s:(n.d||'不限日期')+' · '+n.t.replace(/\s+/g,' ').slice(0,80),h:n.t,run:()=>reveal($('notes'),true)}));
+  return I}
+let IDX=[],RES=[],ai=0,palOpen=false,lastFocus=null;
+const SUGGEST=['today','全程总览','B计划 · 赫本折返','记一笔账','记事本','sos','pump','colors','alc','aurora'];
+function hl(text,toks){let out=esc(text);if(!toks.length)return out;
+  const f=fold(text);if(f.length!==text.length)return out;const marks=new Array(text.length).fill(0);
+  toks.forEach(t=>{let i=f.indexOf(t);while(t&&i>=0){for(let j=i;j<i+t.length;j++)marks[j]=1;i=f.indexOf(t,i+t.length)}});
+  let r='',on=0;[...text].forEach((ch,j)=>{if(marks[j]&&!on){r+='<mark>';on=1}if(!marks[j]&&on){r+='</mark>';on=0}r+=esc(ch)});return r+(on?'</mark>':'')}
+function search(q){
+  const toks=fold(q).split(/\s+/).filter(Boolean);
+  if(!toks.length){const pick=[],faqQ=id=>{for(const c of FAQ)for(const i of c.items)if(i[0]===id)return i[1]};
+    SUGGEST.forEach(x=>{const it=x==='today'?IDX.find(z=>z.k==='功能'&&/^今天/.test(z.t)):(IDX.find(z=>z.k==='功能'&&z.t===x)||IDX.find(z=>z.k==='锦囊'&&z.t===faqQ(x)));if(it)pick.push(it)});
+    if(sel>=0){const d=IDX.find(z=>z.k==='日程'&&z.t.startsWith('D'+(sel+1)+' '));if(d)pick.splice(1,0,d)}RES=pick}
+  else{RES=IDX.map(it=>{const t=fold(it.t),hay=t+' '+fold(it.h)+' '+fold(it.s);if(!toks.every(x=>hay.includes(x)))return null;
+      let sc=0;toks.forEach(x=>{if(t.includes(x))sc+=4;if(t.startsWith(x))sc+=3;if(fold(it.h).includes(x))sc+=1});
+      sc+={日程:2.5,功能:2,地点:1.6,锦囊:1.4,加油补给:1,机位:.6,记事:1.2}[it.k]||0;return{it,sc}}).filter(Boolean).sort((a,b)=>b.sc-a.sc).slice(0,40).map(x=>x.it)}
+  ai=0;
+  $('palR').innerHTML=RES.length?RES.map((r,i)=>`<li role="option" id="po${i}" data-i="${i}" aria-selected="${i===ai}"><span class="pk ${r.c}">${esc(r.k)}</span><b>${hl(r.t,toks)}</b>${r.s?`<small>${hl(r.s.slice(0,90),toks)}</small>`:''}</li>`).join('')
+    :`<li class="pe">没找到「${esc(q)}」。试试景点的中文或冰岛语名（不用打重音），或者「加油」「温泉」「退税」这样的词。</li>`;
+  $('palQ').setAttribute('aria-activedescendant',RES.length?'po0':'');
+}
+function move(d){if(!RES.length)return;ai=(ai+d+RES.length)%RES.length;[...$('palR').children].forEach((li,i)=>li.setAttribute('aria-selected',i===ai));const li=$('po'+ai);li&&li.scrollIntoView({block:'nearest'});$('palQ').setAttribute('aria-activedescendant','po'+ai)}
+function openPal(){if(palOpen)return;lastFocus=document.activeElement;IDX=index();$('pal').hidden=false;palOpen=true;$('palQ').value='';search('');setTimeout(()=>$('palQ').focus(),0)}
+function closePal(){if(!palOpen)return;$('pal').hidden=true;palOpen=false;if(lastFocus&&lastFocus.focus&&lastFocus!==document.body)lastFocus.focus({preventScroll:true})}
+function runRes(i){const r=RES[i];if(!r)return;palOpen=true;closePal();lastFocus=null;r.run()}
+$('searchBtn').onclick=openPal;$('palX').onclick=closePal;
+$('pal').addEventListener('mousedown',e=>{if(e.target===$('pal'))closePal()});
+$('palQ').addEventListener('input',()=>search($('palQ').value));
+$('palQ').addEventListener('keydown',e=>{if(e.isComposing)return;
+  if(e.key==='ArrowDown'){e.preventDefault();move(1)}else if(e.key==='ArrowUp'){e.preventDefault();move(-1)}
+  else if(e.key==='Enter'){e.preventDefault();runRes(ai)}else if(e.key==='Escape'){e.preventDefault();closePal()}
+  else if(e.key==='Tab'){e.preventDefault();move(e.shiftKey?-1:1)}});
+$('palR').addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(li)runRes(+li.dataset.i)});
+$('palR').addEventListener('mousemove',e=>{const li=e.target.closest('li[data-i]');if(li&&+li.dataset.i!==ai){ai=+li.dataset.i;[...$('palR').children].forEach((x,i)=>x.setAttribute('aria-selected',i===ai))}});
+
+/* ---------- keyboard shortcuts ---------- */
+document.addEventListener('keydown',e=>{
+  if((e.metaKey||e.ctrlKey)&&!e.altKey&&e.key.toLowerCase()==='k'){e.preventDefault();palOpen?closePal():openPal();return}
+  if(palOpen||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return;
+  const t=e.target;if(t.closest&&t.closest('input,textarea,select,[contenteditable]'))return;
+  if(e.key==='/'){e.preventDefault();openPal();return}
+  if(e.key==='Escape'){if($('info').style.display==='block'){hideInfo();return}if(!$('legend').hidden){setLegend(false);return}return}
+  if(t.closest&&t.closest('#map,#days,#card .nav,[role=tab],summary'))return;
+  if(e.key==='ArrowRight'&&sel<days().length-1){e.preventDefault();select(sel+1)}
+  else if(e.key==='ArrowLeft'&&sel>-1){e.preventDefault();select(sel-1)}
+  else if(/^[1-4]$/.test(e.key)){setTab(TABS[+e.key-1]);if(mobile()&&snap==='peek')setSnap('half')}
+});
+
+/* ---------- section links (#ledger, #notes, #tips …) ---------- */
+const HT={trip:'t-trip',tips:'t-tips',faq:'faqb',photos:'t-photos',gallery:'gallery',cams:'cams',tools:'t-tools',ledger:'ledger',notes:'notes',prep:'prep',checks:'checks',table:'table'};
+function tabHash(){const id=HT[location.hash.slice(1)];if(!id)return false;const el=$(id);if(el.classList.contains('tab')){setTab(id.slice(2));if(mobile()&&snap==='peek')setSnap('half')}else reveal(el);return true}
+addEventListener('hashchange',tabHash);
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const id=HT[a.getAttribute('href').slice(1)];if(!id)return;e.preventDefault();const el=$(id);if(el.classList.contains('tab'))setTab(id.slice(2));reveal(el,!el.classList.contains('tab'))});
+
+/* ---------- start ---------- */
+let st0=null;try{st0=sessionStorage.getItem('ice-tab')}catch(e){}
+if(st0&&TABS.includes(st0))setTab(st0);
+layout();
+if(!tabHash()&&mobile())setSnap(tripDay()>=0&&tripDay()<=10?'half':'peek');
+requestAnimationFrame(()=>{layout();centerChip()});
+})();
+
+window.RB={get sel(){return sel},get vb(){return vb},get plan(){return plan}};
 }
 </script>
 <script>
@@ -1501,7 +1923,7 @@ async function incoming(code,fromLink){let o;try{o=await decode(code)}catch(e){m
   const box=document.createElement('div');box.className='led-in';box.setAttribute('role','dialog');box.setAttribute('aria-label','合并队友的记账');
   box.innerHTML=`<p><b>收到队友的记账和记事</b><br><span style="font-size:14px;color:var(--mute)">账目${(o.e||[]).filter(r=>!r.x).length}笔（${n}笔你这里还没有），记事${(o.n||[]).filter(r=>!r.x).length}条（${nn}条你这里还没有）。合并后两边的记录都保留，同一笔不会重复。</span></p><div class="led-btns" style="margin:0"><button type="button" class="pri" data-ok>合并</button><button type="button" data-no>先不要</button></div>`;
   document.body.appendChild(box);
-  box.querySelector('[data-ok]').onclick=()=>{const r=merge(o);box.remove();$('ledger').scrollIntoView({behavior:'smooth'});msg(done(r))};
+  box.querySelector('[data-ok]').onclick=()=>{const r=merge(o);box.remove();window.UI?UI.reveal($('ledger')):$('ledger').scrollIntoView({behavior:'smooth'});msg(done(r))};
   box.querySelector('[data-no]').onclick=()=>box.remove()}
 $('ledShare').onclick=async()=>{
   const url=location.origin+location.pathname+'?led='+await encode({...S,n:NS});

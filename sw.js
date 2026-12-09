@@ -1,4 +1,4 @@
-const V='roadbook-v3';
+const V='roadbook-v4';
 const PRE=["./", "index.html", "data.js", "relief-lo.jpg", "relief-hi.jpg", "manifest.json", "icon-192.png", "icon-512.png", "photos/akur.jpg", "photos/arnar.jpg", "photos/diamond.jpg", "photos/dimmu.jpg", "photos/djupa.jpg", "photos/dyrh.jpg", "photos/eldh.jpg", "photos/fjadr.jpg", "photos/fjall.jpg", "photos/geysir.jpg", "photos/goda.jpg", "photos/grjot.jpg", "photos/gullfoss.jpg", "photos/gunnu.jpg", "photos/hverir.jpg", "photos/jok.jpg", "photos/kerid.jpg", "photos/kirkju.jpg", "photos/reyn.jpg", "photos/selja.jpg", "photos/skaft.jpg", "photos/skoga.jpg", "photos/solh.jpg", "photos/stokk.jpg", "photos/thing.jpg"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(PRE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
