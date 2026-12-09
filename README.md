@@ -44,3 +44,16 @@
 | Arnarstapi | [Arnarstapi 2024 (0754).jpg](https://commons.wikimedia.org/wiki/File:Arnarstapi_2024_(0754).jpg) | Steinninn | CC BY 4.0 |
 | Djúpalónssandur | [Djúpalónssandur.JPG](https://commons.wikimedia.org/wiki/File:Djúpalónssandur.JPG) | TommyBee | 公有领域 |
 | Gunnuhver | [Gunnuhver geothermal area.jpg](https://commons.wikimedia.org/wiki/File:Gunnuhver_geothermal_area.jpg) | Veggiegalaxy | CC BY-SA 4.0 |
+
+## 实时数据
+
+`.github/workflows/live.yml` 每 20 分钟（1 月）/ 每小时（12 月）运行 `tools/live.py`，把以下数据整理成 `live.json` 和 `segs.json`，推到 `live` 分支；网页从 raw.githubusercontent.com 读取，主分支历史不受影响。
+
+| 内容 | 来源 |
+|---|---|
+| 沿途每段路的路况（畅通 / 冰斑 / 路滑 / 封路） | Vegagerðin 开放数据 `gagnaveita.vegagerdin.is`（faerd2017_1 + faerdferlar2017_1） |
+| 沿途气象站实测风速、阵风、气温 | Veðurstofa Íslands `api.vedur.is/weather` |
+| 天气预警（CAP） | Veðurstofa Íslands `api.vedur.is/cap` |
+| 极光 Kp 预报 | NOAA SWPC |
+
+在 GitHub 的 Actions 页面可以手动点 “Run workflow” 立即刷新。
