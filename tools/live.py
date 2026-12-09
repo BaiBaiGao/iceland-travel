@@ -12,6 +12,10 @@ UA = {'User-Agent': 'iceland-roadbook/1.0 (+https://github.com/BaiBaiGao/iceland
 ERR = {}
 DBG = {}
 
+def nid(v):
+    try: return str(int(float(v)))
+    except (TypeError, ValueError): return str(v or '')
+
 def get(url, timeout=40):
     req = urllib.request.Request(url, headers=UA)
     with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -98,7 +102,7 @@ def surface_class(code, en, isl):
 
 def roads(near):
     status = getj('https://gagnaveita.vegagerdin.is/api/faerd2017_1')
-    by_id = {str(r.get('IdButur')): r for r in status}
+    by_id = {nid(r.get('IdButur')): r for r in status}
     geo = getj('https://gagnaveita.vegagerdin.is/geoserver/gis/ows?service=WFS&version=1.0.0&request=GetFeature'
                '&typeName=gis:faerdferlar2017_1&outputFormat=application/json&srsName=EPSG:4326')
     segs = {}
@@ -107,7 +111,7 @@ def roads(near):
                     'sample_geom': str(((geo.get('features') or [{}])[0].get('geometry') or {}))[:160], 'sample_ids': list(by_id)[:5], 'lines': 0, 'near': 0}
     for f in geo.get('features', []):
         pr = f.get('properties') or {}
-        bid = str(pr.get('IDBUTUR') or pr.get('IdButur') or '')
+        bid = nid(pr.get('IDBUTUR') or pr.get('IdButur'))
         g = f.get('geometry') or {}
         lines = [g['coordinates']] if g.get('type') == 'LineString' else g.get('coordinates', []) if g.get('type') == 'MultiLineString' else []
         for line in lines:
