@@ -287,10 +287,12 @@ tbody tr[data-i]{cursor:pointer}tbody tr[data-i]:hover{background:var(--chip)}
 .led-grid2{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:14px;align-items:start;margin-top:14px}
 @media(max-width:900px){.led-grid2{grid-template-columns:minmax(0,1fr)}}
 .led-msg{font-size:13px;color:var(--mute);margin:8px 0 0;min-height:1.2em}
-.led-sync{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:0 0 12px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);font-size:14px}
+.led-sync{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin:0 0 12px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);font-size:14px}
 .led-sync i{width:10px;height:10px;border-radius:50%;background:var(--mute);flex:none}
 .led-sync[data-s=ok] i{background:#1d8a4e}.led-sync[data-s=wait] i{background:#d19a1f}.led-sync[data-s=err] i{background:var(--red)}
-.led-sync button{min-height:34px;padding:0 14px;border-radius:17px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;margin-left:auto}
+.led-sync span{flex:1 1 180px}
+.led-sync button{min-height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.led-sync button.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
 .led-gh{display:grid;gap:10px;margin-top:10px}
 .led-gh label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
 .led-gh p{font-size:13px;color:var(--mute);margin:0}
@@ -619,8 +621,8 @@ kbd{font:600 11px/1 "Barlow Condensed",system-ui,sans-serif;padding:2px 5px;bord
 
       <section class="tab" id="t-tools" role="tabpanel" aria-labelledby="tb-tools" hidden>
         <div class="blk led" id="ledger"><h2>公共记账</h2>
-          <p class="note" style="margin:0 0 10px">每人在自己手机上记。连上 GitHub 后，记的每一笔都会自动存到共用的账本里，打开路书时自动拉取大家的记录，不用再互传链接。没信号时先存在手机里，联网后自动上传。金额按「成员名字和汇率」里的汇率折成欧元结算。</p>
-          <div class="led-sync" id="ghBar" data-s="off" role="status"><i aria-hidden="true"></i><span id="ghStat">还没连 GitHub：记录只在这台手机上</span><button type="button" id="ghNow">同步</button></div>
+          <p class="note" style="margin:0 0 10px">每人在自己手机上记，记好后点「传到 GitHub」，在打开的 GitHub 页面点绿色的 Commit changes 就存进了路书仓库。打开路书时会自动读取大家传上去的账，不用互传链接。没信号时先记在手机里，有网再传。金额按「成员名字和汇率」里的汇率折成欧元结算。</p>
+          <div class="led-sync" id="ghBar" data-s="wait" role="status"><i aria-hidden="true"></i><span id="ghStat">正在读取 GitHub 上的账…</span><button type="button" class="pri" id="ghUp" hidden>传到 GitHub</button><button type="button" id="ghNow">同步</button></div>
   <div class="led-grid">
     <div class="sheet pad2">
       <h3 id="ledFormT">记一笔</h3>
@@ -642,12 +644,10 @@ kbd{font:600 11px/1 "Barlow Condensed",system-ui,sans-serif;padding:2px 5px;bord
         <label style="display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px">1 欧元 =<input type="number" id="ledR" inputmode="decimal" min="1" step="any" style="width:110px">ISK</label>
       </details>
       <details id="ghBox">
-        <summary>连接 GitHub 共用账本</summary>
+        <summary>怎么传到 GitHub</summary>
         <div class="led-gh">
-          <label>我是谁<select id="ghMe"></select></label>
-          <label>账本令牌<input type="password" id="ghTok" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label>
-          <div class="led-btns" style="margin:0"><button type="button" class="pri" id="ghSave">保存并同步</button><button type="button" id="ghOff">断开</button></div>
-          <p>令牌向张维要，只存在这台手机的浏览器里，「发给队友」的链接里不会带上它。添加到主屏幕的路书和浏览器里的路书要各连一次。记事本不会上传。</p>
+          <label>我是谁（文件名里会带上）<select id="ghMe"></select></label>
+          <p>第一次用前：手机浏览器里登录 GitHub，并且已被张维加为仓库协作者。点「传到 GitHub」会打开一个写好内容的新文件页面，直接点绿色的 Commit changes 就行，什么都不用改。如果手机跳到了 GitHub App，退回来改用浏览器打开。记事本不会上传。</p>
         </div>
       </details>
     </div>
@@ -2289,78 +2289,70 @@ window.ICENOTES={fill};
 nReset();nDraw();
 drawForm();$('ledK').value='4';$('ledD').value=today();draw();
 
-// GitHub sync: one private repo, one file per member (m0.json … m4.json).
-// Each phone uploads its whole ledger to its own file after a local change and
-// merges everyone's files on load, so no file is ever written by two people.
-const GH_API='https://api.github.com/repos/baibaigao/iceland-ledger/contents/',GKEY='ice-gh';
-let G={t:'',me:-1,dirty:false,at:0,seen:{}};
+// GitHub sync without tokens. Reading: the public repo's ledger/ folder through the
+// GitHub API (no login needed). Writing: open GitHub's "new file" page with the
+// JSON already filled in; the person taps Commit changes while signed in.
+// Every upload is a new file, so two people never edit the same file.
+const GH_OWNER='baibaigao',GH_REPO='iceland-travel',GH_DIR='ledger',GKEY='ice-gh';
+let G={me:-1,files:{},rem:{},rmu:0,rru:0,at:0};
 try{Object.assign(G,JSON.parse(localStorage.getItem(GKEY)||'{}'))}catch(e){}
-if(!G.seen)G.seen={};
+for(const k of ['files','rem'])if(!G[k]||typeof G[k]!=='object')G[k]={};
 const gsave=()=>{try{localStorage.setItem(GKEY,JSON.stringify(G))}catch(e){}};
-const ghH=()=>({Authorization:'Bearer '+G.t,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'});
-const toB64=str=>{const u8=new TextEncoder().encode(str);let b='';for(let i=0;i<u8.length;i+=0x8000)b+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(b)};
-const fromB64=b=>new TextDecoder().decode(Uint8Array.from(atob(String(b).replace(/\s/g,'')),c=>c.charCodeAt(0)));
 const hhmm=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
-let syncing=false,again=false,pushT,lastErr='';
-function gstat(t,st){const b=$('ghBar');if(!b)return;
+const pend=()=>S.e.filter(e=>(G.rem[e.id]||0)<(e.u||1));
+const cfgPend=()=>(S.mu||0)>(G.rmu||0)||(S.ru||0)>(G.rru||0);
+let syncing=false,lastErr='',sentAt=0;
+function gstat(t,st){const b=$('ghBar');if(!b)return;const n=pend().length,c=cfgPend();
   if(!t){
-    if(!G.t){st='off';t='还没连 GitHub：记录只在这台手机上'}
-    else if(lastErr){st='err';t='同步失败：'+lastErr}
-    else if(G.dirty&&!(G.me>=0)){st='wait';t='在「连接 GitHub 共用账本」里选一下「我是谁」才能上传'}
-    else if(G.dirty){st='wait';t=navigator.onLine?'有改动等待上传…':'没网，记录先存在手机里，联网后自动上传'}
+    if(lastErr){st='err';t=lastErr+(n?`（还有${n}笔没传）`:'')}
+    else if(n||c){st='wait';t=sentAt&&Date.now()-sentAt<600000?`在 GitHub 页面点了 Commit changes 吗？点了就按「同步」确认（${n}笔）`:(n?`有${n}笔还没传到 GitHub`:'成员名字或汇率改了，还没传到 GitHub')+(navigator.onLine?'':'，有网再传')}
     else{st='ok';t='已和 GitHub 同步'+(G.at?' · '+hhmm(G.at):'')}}
-  b.dataset.s=st||'wait';$('ghStat').textContent=t;$('ghNow').hidden=!G.t}
+  b.dataset.s=st||'wait';$('ghStat').textContent=t;$('ghUp').hidden=!(n||c)}
 window.ghForm=()=>{const sel=$('ghMe');if(!sel)return;sel.innerHTML='<option value="-1">选一下</option>'+S.m.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('');sel.value=String(G.me>=0?G.me:-1)};
-function touched(){G.dirty=true;gsave();gstat();clearTimeout(pushT);pushT=setTimeout(()=>sync(),1500)}
-async function ghFetch(path,opt){const r=await fetch(GH_API+path,{cache:'no-store',...opt,headers:{...ghH(),...(opt&&opt.headers||{})}});
-  if(r.status===401)throw new Error('令牌不对或已过期，请向张维要新的');
-  if(r.status===403||r.status===429){const rem=r.headers.get('x-ratelimit-remaining');throw new Error(rem==='0'?'GitHub 访问次数用完了，过一会儿再试':'令牌没有这个账本的写入权限')}
-  return r}
+function touched(){gsave();gstat()}
+function ingest(o){
+  for(const r of (o.e||[]))if(r&&r.id)G.rem[r.id]=Math.max(G.rem[r.id]||0,r.u||1);
+  if(Array.isArray(o.m))G.rmu=Math.max(G.rmu||0,o.mu||0);
+  if(+o.r>0)G.rru=Math.max(G.rru||0,o.ru||0);
+  return mergeLed(o)}
 async function sync(){
-  if(!G.t){gstat();return}
-  if(syncing){again=true;return}
+  if(syncing)return;
   if(!navigator.onLine){gstat();return}
-  syncing=true;gstat('正在同步…','wait');
+  syncing=true;gstat('正在读取 GitHub 上的账…','wait');
   try{
-    const lr=await ghFetch('?ref=main&t='+Date.now());
-    if(lr.status===404)throw new Error('找不到账本仓库 iceland-ledger，或令牌没有它的权限');
-    if(!lr.ok)throw new Error('GitHub 返回 '+lr.status);
-    const files=(await lr.json()).filter(f=>/^m\d\.json$/.test(f.name));
-    const mine=G.me>=0?`m${G.me}.json`:'';
-    let got=[0,0,0],mySha=null,myText=null;
-    for(const f of files){
-      if(f.name===mine)mySha=f.sha;
-      if(G.seen[f.name]===f.sha&&f.name!==mine)continue;
-      if(f.name===mine&&G.seen[f.name]===f.sha&&!G.dirty)continue;
-      const r=await ghFetch(f.name+'?ref=main&t='+Date.now());if(!r.ok)throw new Error('读不到 '+f.name);
-      const j=await r.json(),text=fromB64(j.content);
-      if(f.name===mine)myText=text;
-      let o;try{o=JSON.parse(text)}catch(e){continue}
-      const g=mergeLed(o);got=got.map((v,i)=>v+g[i]);G.seen[f.name]=j.sha}
-    if(got.some(Boolean)){save();drawForm();draw();if(got[0]||got[1])msg(`从 GitHub 拉到新增${got[0]}笔、更新${got[1]}笔`)}
-    if(G.dirty&&G.me>=0){
-      const body=JSON.stringify({v:1,by:S.m[G.me],m:S.m,mu:S.mu||0,r:S.r,ru:S.ru||0,e:S.e});
-      if(body!==myText){
-        const pr=await ghFetch(mine,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:`${S.m[G.me]} 记账（共${live().length}笔）`,content:toB64(body),...(mySha?{sha:mySha}:{}),branch:'main'})});
-        if(pr.status===409||pr.status===422){again=true;throw new Error('别人刚好也在传，马上重试')}
-        if(pr.status===404)throw new Error('找不到账本仓库 iceland-ledger，或令牌没有它的权限');
-        if(!pr.ok)throw new Error('上传失败（'+pr.status+'）');
-        const pj=await pr.json();G.seen[mine]=pj.content&&pj.content.sha}
-      G.dirty=false}
-    G.at=Date.now();lastErr=''}
-  catch(e){lastErr=(e&&e.message)||'网络不稳定，稍后自动重试';if(/Failed to fetch|NetworkError|Load failed/i.test(lastErr))lastErr='网络不稳定，稍后自动重试'}
-  finally{syncing=false;gsave();gstat();if(again){again=false;setTimeout(()=>sync(),1200)}}}
-$('ghSave').onclick=()=>{const t=$('ghTok').value.trim(),me=+$('ghMe').value;
-  if(t)G.t=t;if(!G.t){msg('先粘贴令牌');return}
-  if(!(me>=0)){msg('先选「我是谁」');return}
-  if(me!==G.me){G.me=me;G.seen={}}
-  G.dirty=G.dirty||live().length>0;lastErr='';gsave();$('ghTok').value='';$('ghTok').placeholder='已保存（要换令牌就重新粘贴）';$('ghBox').open=false;sync()};
-$('ghOff').onclick=()=>{G={t:'',me:G.me,dirty:false,at:0,seen:{}};lastErr='';gsave();$('ghTok').placeholder='github_pat_…';gstat();msg('已断开 GitHub，记录还留在这台手机上')};
-$('ghNow').onclick=()=>{G.seen={};sync()};
+    const r=await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_DIR}?ref=main&t=${Date.now()}`,{cache:'no-store',headers:{Accept:'application/vnd.github+json'}});
+    let list=[];
+    if(r.status===403||r.status===429)throw new Error('GitHub 这会儿不让读（同一网络读得太频繁），过一会儿自动再试');
+    if(r.ok)list=(await r.json()).filter(f=>f.type==='file'&&/\.json$/.test(f.name));
+    else if(r.status!==404)throw new Error('读取 GitHub 失败（'+r.status+'）');
+    let got=[0,0,0];
+    for(const f of list){
+      if(G.files[f.name]===f.sha)continue;
+      const x=await fetch(`https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/main/${GH_DIR}/${encodeURIComponent(f.name)}?t=${Date.now()}`,{cache:'no-store'});
+      if(!x.ok)continue;
+      let o;try{o=JSON.parse(await x.text())}catch(e){G.files[f.name]=f.sha;continue}
+      const g=ingest(o);got=got.map((v,i)=>v+g[i]);G.files[f.name]=f.sha}
+    if(got.some(Boolean)){save();drawForm();draw();if(got[0]||got[1])msg(`从 GitHub 读到新增${got[0]}笔、更新${got[1]}笔`)}
+    G.at=Date.now();lastErr='';if(!pend().length&&!cfgPend())sentAt=0}
+  catch(e){lastErr=(e&&e.message&&!/fetch|network|load failed/i.test(e.message))?e.message:'网络不稳定，读不到 GitHub，稍后自动再试'}
+  finally{syncing=false;gsave();gstat()}}
+function upload(){
+  if(!(G.me>=0)){$('ghBox').open=true;$('ghBox').scrollIntoView({behavior:'smooth',block:'center'});msg('先在「怎么传到 GitHub」里选一下「我是谁」');return}
+  const P=pend().sort((a,b)=>(a.u||0)-(b.u||0)),who=S.m[G.me]||('m'+G.me);
+  const d=new Date(),stamp=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}-${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}${String(d.getSeconds()).padStart(2,'0')}`;
+  const name=`${stamp}-${String(who).replace(/[^\w一-鿿-]/g,'')||'m'+G.me}.json`;
+  const mk=e=>JSON.stringify({v:1,by:who,m:S.m,mu:S.mu||0,r:S.r,ru:S.ru||0}).slice(0,-1)+',"e":[\n'+e.map(x=>JSON.stringify(x)).join(',\n')+'\n]}\n';
+  const urlOf=body=>`https://github.com/${GH_OWNER}/${GH_REPO}/new/main/${GH_DIR}?filename=${encodeURIComponent(name)}&value=${encodeURIComponent(body)}`;
+  let k=P.length;while(k>1&&urlOf(mk(P.slice(0,k))).length>7000)k--;
+  const url=urlOf(mk(P.slice(0,k)));sentAt=Date.now();
+  const w=window.open(url,'_blank');if(w){try{w.opener=null}catch(e){}}else location.href=url;
+  msg(k<P.length?`这次先传${k}笔，提交后再点一次「传到 GitHub」传剩下的${P.length-k}笔`:`在打开的 GitHub 页面点绿色的 Commit changes（${k}笔）`);gstat()}
+$('ghUp').onclick=upload;
+$('ghNow').onclick=()=>{G.files={};sync()};
+$('ghMe').onchange=()=>{G.me=+$('ghMe').value;gsave();gstat()};
 addEventListener('online',()=>sync());
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-(G.at||0)>20000)sync()});
-setInterval(()=>{if(document.visibilityState==='visible'&&!syncing)sync()},120000);
-if(G.t)$('ghTok').placeholder='已保存（要换令牌就重新粘贴）';
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(sentAt||Date.now()-(G.at||0)>30000))setTimeout(sync,sentAt?4000:0)});
+setInterval(()=>{if(document.visibilityState==='visible')sync()},180000);
 ghForm();gstat();sync();
 const c0=codeOf(location.search);
 if(c0){try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}incoming(c0,true)}
