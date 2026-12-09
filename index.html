@@ -438,19 +438,6 @@ kbd{font:600 11px/1 "Barlow Condensed",system-ui,sans-serif;padding:2px 5px;bord
 @media(max-width:1000px){.bar .quick{width:auto;flex:none}.bar .quick a{flex:none}.panel[data-snap=peek] .mapbtn{display:none}}
 .pbody .tl li{grid-template-columns:6em minmax(0,1fr)}
 
-.mnote{margin:0 0 10px}
-.mtop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
-.mpf{display:flex;flex-wrap:wrap;gap:4px}.mpf button,.mcopy{min-height:32px;padding:0 11px;border-radius:16px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
-.mpf button[aria-checked=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.mcopy.sm{margin:6px 0 4px;min-height:30px;font-size:12.5px;color:var(--mute)}
-.mg{border-top:1px solid var(--line);padding:2px 0}.mg>summary{list-style:none;cursor:pointer;padding:10px 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}.mg>summary::-webkit-details-marker{display:none}
-.mg>summary::before{content:'▸';color:var(--mute);font-size:12px;width:10px;transition:transform .15s}.mg[open]>summary::before{transform:rotate(90deg)}
-.mg>summary b{font-size:15.5px}.mg .md{flex-basis:100%;padding-left:18px;color:var(--mute);font-size:12.5px}
-.mnow{font-style:normal;font-size:11.5px;font-weight:700;color:#fff;background:#1a73e8;border-radius:4px;padding:1px 6px}
-.mg .ms{margin:0 0 6px 18px;color:var(--mute);font-size:13px}
-.ml{margin:0;padding:0 0 0 18px;list-style:none;counter-reset:m}.ml li{counter-increment:m;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;padding:6px 0;border-bottom:1px dashed var(--line)}
-.ml li::before{content:counter(m);min-width:18px;color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}
-.ml a{font-weight:600;color:var(--ink);text-decoration:none}.ml a:hover{text-decoration:underline}.ml .ma{color:var(--mute);font-size:13.5px}.ml em{flex-basis:100%;padding-left:26px;font-style:normal;font-size:12px;color:var(--mute)}
 .locbtn{position:absolute;right:10px;bottom:44px;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer;z-index:3;box-shadow:0 2px 10px rgba(0,0,0,.18)}
 .locbtn svg{width:24px;height:24px}.locbtn .fillme{opacity:0}
 .locbtn[data-s=follow],.locbtn[data-s=free],.locbtn[data-s=wait]{color:#1a73e8}.locbtn[data-s=follow] .fillme{opacity:1}
@@ -692,10 +679,6 @@ kbd{font:600 11px/1 "Barlow Condensed",system-ui,sans-serif;padding:2px 5px;bord
       <ul class="led-pay" id="noteList"></ul>
     </div>
   </div>
-        </div>
-        <div class="blk" id="music"><h2>车载歌单</h2>
-          <p class="note mnote">点歌名，在选中的 App 里打开。乡下常没信号，出发前把歌下载好，开飞行模式试一下。想整个导进 Spotify 或 Apple Music：点「复制全部」，粘贴到 TuneMyMusic 这类工具里，用文本方式导入。</p>
-          <div id="mus"></div>
         </div>
         <div class="blk" id="prep"><h2>出发前清单</h2>
           <div class="grid2">
@@ -1826,7 +1809,6 @@ function tools(){const t=tripDay();return[
   ['每日路线总表','11天一览：公里、海拔、住宿、价格',()=>reveal($('table'),true),'总表 表格 一览 住宿 价格 table'],
   ['记一笔账','公共记账，谁该给谁多少',()=>{reveal($('ledger'));focusIn('ledT')},'记账 账 花费 钱 ledger 转账 结算'],
   ['记事本','住宿地址、门锁密码、救援电话',()=>{reveal($('notes'));focusIn('noteT')},'记事 笔记 备忘 密码 notes'],
-  ['车载歌单','按路段分组的开车歌单，中文外文都有',()=>reveal($('music'),true),'歌单 音乐 听歌 歌 bgm music playlist spotify 网易云'],
   ['出发前清单','预订核对、装备',()=>reveal($('prep'),true),'清单 装备 预订 行李 checklist'],
   ['沿途风景','25个景点照片',()=>reveal($('gallery')),'照片 风景 图片 photo'],
   ['摄影机位','59个机位、焦段、时机',()=>reveal($('cams')),'机位 摄影 拍照 焦段 camera'],
@@ -1895,7 +1877,7 @@ document.addEventListener('keydown',e=>{
 });
 
 /* ---------- section links (#ledger, #notes, #tips …) ---------- */
-const HT={trip:'t-trip',tips:'t-tips',faq:'faqb',photos:'t-photos',gallery:'gallery',cams:'cams',tools:'t-tools',ledger:'ledger',notes:'notes',prep:'prep',music:'music',checks:'checks',table:'table'};
+const HT={trip:'t-trip',tips:'t-tips',faq:'faqb',photos:'t-photos',gallery:'gallery',cams:'cams',tools:'t-tools',ledger:'ledger',notes:'notes',prep:'prep',checks:'checks',table:'table'};
 function tabHash(){const id=HT[location.hash.slice(1)];if(!id)return false;const el=$(id);if(el.classList.contains('tab')){setTab(id.slice(2));if(mobile()&&snap==='peek')setSnap('half')}else reveal(el);return true}
 addEventListener('hashchange',tabHash);
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const id=HT[a.getAttribute('href').slice(1)];if(!id)return;e.preventDefault();const el=$(id);if(el.classList.contains('tab'))setTab(id.slice(2));reveal(el,!el.classList.contains('tab'))});
@@ -2141,61 +2123,6 @@ try{if(load('ice-loc')==='1'&&navigator.permissions)navigator.permissions.query(
 window.LOC={start,stop,sim:simulate,get fix(){return fix},get follow(){return follow}};
 })();
 
-// ---- 车载歌单: grouped by stretch of road; each song opens a search on the chosen app ----
-(()=>{
-const MUS=[
-{k:'go',t:'刚落地 · 上路',d:'1/15–1/16 · 雷克雅未克、黄金圈',a:[0,1],b:[0,1,7,9],s:'刚提车，先来点有劲的',l:[
- ['Little Talks','Of Monsters and Men','冰岛乐队'],['Mountain Sound','Of Monsters and Men'],['Think About Things','Daði Freyr','2020 年冰岛的欧洲歌唱大赛参赛曲'],['Way Down We Go','Kaleo','冰岛乐队'],
- ['Wake Me Up','Avicii'],['Ho Hey','The Lumineers'],['1901','Phoenix'],['Home','Edward Sharpe & The Magnetic Zeros'],['Dog Days Are Over','Florence + The Machine'],
- ['Colorful Days','朴树'],['你要跳舞吗','新裤子'],['去大理','郝云']]},
-{k:'south',t:'南岸 · 瀑布和黑沙滩',d:'1/17–1/18 · 瀑布、飞机残骸、黑沙滩、羽毛河峡谷',a:[2,3],b:[2,3,6],s:'窗外一路瀑布，节奏轻快一点',l:[
- ['Holocene','Bon Iver','MV 在冰岛拍的'],["I'll Show You",'Justin Bieber','MV 拍了羽毛河峡谷、飞机残骸和冰河湖'],['Cold Water','Major Lazer, Justin Bieber, MØ','MV 也在冰岛南岸拍'],
- ['King and Cross','Ásgeir','冰岛歌手'],['Mykonos','Fleet Foxes'],['The Cave','Mumford & Sons'],['Riptide','Vance Joy'],['Let Her Go','Passenger'],
- ['旅行的意义','陈绮贞'],['公路之歌','痛仰乐队'],['少年锦时','赵雷'],['小情歌','苏打绿']]},
-{k:'ice',t:'冰川 · 冰河湖',d:'1/18–1/19 · 斯卡夫塔山、冰川徒步、冰河湖',a:[3,4],b:[3,4,5],s:'大场面配史诗感',l:[
- ['Hoppípolla','Sigur Rós','冰岛乐队'],['Glósóli','Sigur Rós'],['Cornfield Chase','Hans Zimmer','《星际穿越》的冰冻星球就在这一带的冰川拍'],['Main Title','Ramin Djawadi','《权力的游戏》，长城以北很多镜头在冰岛拍'],
- ['Go Do','Jónsi','Sigur Rós 主唱'],['Near Light','Ólafur Arnalds','冰岛作曲家'],['Outro','M83'],['Your Hand in Mine','Explosions in the Sky'],
- ['秦皇岛','万能青年旅店'],['山海','草东没有派对'],['贝加尔湖畔','李健']]},
-{k:'east',t:'东部峡湾 · 长路',d:'1/20–1/21 · 东部峡湾 → 高原 → 米湖',a:[5,6],b:[],s:'弯道多、人少，适合边开边发呆',l:[
- ['America','Simon & Garfunkel'],['Dreams','Fleetwood Mac'],["Free Fallin'",'Tom Petty'],['Red Eyes','The War on Drugs'],['Torrent','Ásgeir'],['From The Start','Laufey','冰岛歌手'],
- ['蓝莲花','许巍'],['旅行','许巍'],['平凡之路','朴树'],['火车驶向云外，梦安魂于九霄','刺猬乐队'],['再见杰克','痛仰乐队'],['任我行','陈奕迅'],['挪威的森林','伍佰']]},
-{k:'north',t:'北部 · 听点冰岛本地的',d:'1/21–1/22 · 米湖、众神瀑布、阿克雷里',a:[6,7],b:[],s:'都是冰岛音乐人',l:[
- ['Jóga','Björk'],['Army of Me','Björk'],['Inní mér syngur vitleysingur','Sigur Rós'],['King and Lionheart','Of Monsters and Men'],["I Can't Go On Without You",'Kaleo'],
- ['Heyr himna smiður','Árstíðir','冰岛中世纪的诗谱成的赞美诗'],['Over','GusGus'],['Underwear','FM Belfast'],['Jungle Drum','Emilíana Torrini'],['Sumargestur','Ásgeir'],['Valentine','Laufey'],['10 Years','Daði Freyr']]},
-{k:'mitty',t:'白日梦想家 · 斯奈山半岛',d:'1/23–1/24 · 格伦达菲厄泽、教会山',a:[8,9],b:[8],s:'《白日梦想家》在冰岛拍，主角在格伦达菲厄泽骑车那段就在这里',l:[
- ['Step Out','José González','电影原声'],['Dirty Paws','Of Monsters and Men','电影原声'],['Stay Alive','José González','电影原声'],['Far Away','Junip','电影原声'],
- ['Space Oddity','David Bowie','电影里有一段改编版'],['Lake Michigan','Rogue Wave','电影原声'],['The Wolves & the Ravens','Rogue Valley','电影原声'],['Wake Up','Arcade Fire'],['A Sky Full of Stars','Coldplay']]},
-{k:'night',t:'夜路 · 等极光',d:'每天天黑以后',a:[],b:[],s:'安静一点，别吵到看天空',l:[
- ['Starálfur','Sigur Rós'],['saman','Ólafur Arnalds'],['Going Home','Ásgeir'],["I'll Keep Coming",'Low Roar'],['Wait','M83'],['Time','Hans Zimmer'],['On the Nature of Daylight','Max Richter'],['Apocalypse','Cigarettes After Sex'],
- ['夜空中最亮的星','逃跑计划'],['披星戴月的想你','告五人'],['My Jinji','落日飞车'],['无与伦比的美丽','苏打绿'],['人间','王菲']]},
-{k:'sing',t:'车内大合唱',d:'谁犯困就放这组',a:[10],b:[10],s:'五个人一起吼',l:[
- ['海阔天空','Beyond'],['光辉岁月','Beyond'],['晴天','周杰伦'],['稻香','周杰伦'],['倔强','五月天'],['知足','五月天'],['飞得更高','汪峰'],['突然的自我','伍佰'],['无地自容','黑豹乐队'],['生命因你而火热','新裤子'],
- ['Mr. Brightside','The Killers'],["Livin' on a Prayer",'Bon Jovi'],["Don't Stop Me Now",'Queen'],["Don't Stop Believin'",'Journey'],['Dancing Queen','ABBA'],['Africa','Toto'],['The Nights','Avicii']]}];
-const PF=[['sp','Spotify',q=>'https://open.spotify.com/search/'+encodeURIComponent(q)],['am','Apple Music',q=>'https://music.apple.com/search?term='+encodeURIComponent(q)],
- ['ne','网易云',q=>'https://music.163.com/#/search/m/?type=1&s='+encodeURIComponent(q)],['qq','QQ音乐',q=>'https://y.qq.com/n/ryqq/search?w='+encodeURIComponent(q)],['yt','YouTube Music',q=>'https://music.youtube.com/search?q='+encodeURIComponent(q)]];
-const box=$('mus');if(!box)return;
-const get=k=>{try{return localStorage.getItem(k)}catch(_){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
-let pf=get('ice-mplat')||'sp';if(!PF.some(p=>p[0]===pf))pf='sp';
-const DY=g=>plan==='A'?g.a:g.b;
-const total=MUS.reduce((a,g)=>a+g.l.length,0);
-const txt=gs=>gs.map(g=>g.l.map(([t,a])=>`${t} - ${a}`).join('\n')).join('\n');
-function cur(){const i=sel>=0?sel:tripDay();return i}
-function draw(){
-  const f=PF.find(p=>p[0]===pf)[2],i=cur(),hit=MUS.some(g=>DY(g).includes(i));
-  box.innerHTML=`<div class="mtop"><div class="mpf" role="radiogroup" aria-label="用哪个 App 打开">${PF.map(([k,n])=>`<button type="button" role="radio" aria-checked="${k===pf}" data-pf="${k}">${n}</button>`).join('')}</div>
-  <button type="button" class="mcopy" data-copy="all">复制全部 ${total} 首</button></div>
-  ${MUS.map((g,gi)=>{const now=DY(g).includes(i),open=now||(!hit&&gi===0);return`<details class="mg" id="mus-${g.k}"${open?' open':''}><summary><b>${esc(g.t)}</b>${now?'<i class="mnow">今天</i>':''}<span class="md">${esc(g.d)} · ${g.l.length} 首</span></summary>
-  <p class="ms">${esc(g.s)}</p><ol class="ml">${g.l.map(([t,a,n])=>`<li><a href="${f(t+' '+a)}" target="_blank" rel="noopener">${esc(t)}</a><span class="ma">${esc(a)}</span>${n?`<em>${esc(n)}</em>`:''}</li>`).join('')}</ol>
-  <button type="button" class="mcopy sm" data-copy="${gi}">复制这一组</button></details>`}).join('')}`}
-box.addEventListener('click',e=>{const p=e.target.closest('[data-pf]');if(p){pf=p.dataset.pf;put('ice-mplat',pf);const op=[...box.querySelectorAll('details[open]')].map(d=>d.id);draw();box.querySelectorAll('details').forEach(d=>d.open=op.includes(d.id));return}
-  const c=e.target.closest('[data-copy]');if(!c)return;const gs=c.dataset.copy==='all'?MUS:[MUS[+c.dataset.copy]],t=txt(gs),n=gs.reduce((a,g)=>a+g.l.length,0),old=c.textContent;
-  const done=ok=>{c.textContent=ok?`已复制 ${n} 首`:'复制失败，长按歌名手动复制';setTimeout(()=>c.textContent=old,1800)};
-  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(()=>done(1),()=>done(0));
-  else{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();done(ok)}});
-draw();
-const _sel=select;select=function(i){_sel(i);const n=cur();box.querySelectorAll('details.mg').forEach((d,gi)=>{const now=DY(MUS[gi]).includes(n),m=d.querySelector('.mnow');if(now&&!m)d.querySelector('summary b').insertAdjacentHTML('afterend','<i class="mnow">今天</i>');if(!now&&m)m.remove()})};
-window.MUSIC={groups:MUS,forDay:i=>MUS.filter(g=>DY(g).includes(i))};
-})();
 
 window.RB={get sel(){return sel},get vb(){return vb},get plan(){return plan}};
 }
