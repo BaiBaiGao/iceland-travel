@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 
 UA = {'User-Agent': 'iceland-roadbook/1.0 (+https://github.com/BaiBaiGao/iceland-travel)'}
 ERR = {}
+DBG = {}
 
 def get(url, timeout=40):
     req = urllib.request.Request(url, headers=UA)
@@ -101,6 +102,9 @@ def roads(near):
     geo = getj('https://gagnaveita.vegagerdin.is/geoserver/gis/ows?service=WFS&version=1.0.0&request=GetFeature'
                '&typeName=gis:faerdferlar2017_1&outputFormat=application/json&srsName=EPSG:4326')
     segs = {}
+    DBG['roads'] = {'feat': len(geo.get('features', [])), 'status': len(status), 'crs': str(geo.get('crs'))[:120],
+                    'sample_props': {k: v for k, v in ((geo.get('features') or [{}])[0].get('properties') or {}).items() if k in ('IDBUTUR', 'VEGNR', 'STUTTNAFNLEIDAR')},
+                    'sample_geom': str(((geo.get('features') or [{}])[0].get('geometry') or {}))[:160], 'sample_ids': list(by_id)[:5], 'lines': 0, 'near': 0}
     for f in geo.get('features', []):
         pr = f.get('properties') or {}
         bid = str(pr.get('IDBUTUR') or pr.get('IdButur') or '')
@@ -109,6 +113,7 @@ def roads(near):
         for line in lines:
             pts = [(c[1], c[0]) for c in line if len(c) >= 2]
             if len(pts) < 2: continue
+            DBG['roads']['lines'] += 1
             # how much of this line runs along one of our routes
             dens = []
             for (a, b), (c, d) in zip(pts, pts[1:]):
@@ -118,6 +123,7 @@ def roads(near):
             hits = [near.days(la, lo, 1.0) for la, lo in dens]
             frac = sum(1 for h in hits if h) / len(hits)
             if frac < 0.5: continue
+            DBG['roads']['near'] += 1
             allhit = {}
             for h in hits:
                 for key in h:
@@ -220,6 +226,7 @@ def main():
             ERR[name] = f'{type(e).__name__}: {e}'[:300]
         print(name, f'{time.time() - t0:.1f}s', len(res.get(name) or []), ERR.get(name, ''))
     res['err'] = ERR
+    res['dbg'] = DBG
     import os; os.makedirs(os.path.dirname(out_path) or '.', exist_ok=True)
     with open(out_path, 'w', encoding='utf-8') as f:
         json.dump(res, f, ensure_ascii=False, separators=(',', ':'))
